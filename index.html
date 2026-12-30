@@ -686,6 +686,23 @@
 
         <div class="card">
           <div class="card-head">
+            <span class="card-title">财商 6 · 综合评分与诊断建议（100分制）</span>
+            <span id="aiAdviceTime" class="card-sub">点击评分</span>
+          </div>
+          <p class="card-sub" style="margin-bottom:10px;">
+            按《富爸爸》五大财商各 20 分实时打分（赚钱/税费损耗/先付给自己/资产质量/记账复盘），自动找出扣分项并给出提分建议。
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-primary" style="width:auto;padding:9px 16px;" onclick="generateAIAdvice()">一键生成评分与建议</button>
+            <button class="btn btn-ghost" onclick="copyForDeepAI()">复制摘要发给 77 / Gemini 深聊</button>
+          </div>
+          <div id="aiAdviceBox" style="background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.65;color:var(--text);">
+            <span style="color:var(--muted);">点击上方「一键生成评分与建议」，系统会自动按 100 分制给你打分并列出提分动作。</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
             <span class="card-title">净资产趋势曲线</span>
             <span class="card-sub">按月快照自动绘制</span>
           </div>
@@ -1275,7 +1292,221 @@
         </div>`;
 
       document.getElementById('reviewNoteInput').value = p.review_note || '';
+      renderAIAdvice();
       renderNetWorthChart();
+    }
+
+    function buildDiagnosisReport() {
+      const ym = ymStr();
+      const s = calcMonthStats(ym);
+      const b = calcBalanceStats();
+      const p = getPlan(ym);
+      const nowD = new Date();
+      const cutoff = new Date(nowD.getTime() - 30 * 86400000);
+      const recent30 = state.transactions.filter((t) => new Date(t.date) >= cutoff);
+      const exp30 = recent30.filter((t) => t.type === 'expense');
+      const totalExp30 = exp30.reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const tax30 = recent30.reduce((acc, t) => acc + (t.type === 'tax' ? Number(t.amount || 0) : Number(t.tax_est || 0)), 0);
+      const cat30 = {};
+      for (const t of exp30) cat30[t.category] = (cat30[t.category] || 0) + Number(t.amount || 0);
+      const topCats = Object.entries(cat30).sort((a, b) => b[1] - a[1]);
+
+      const lines = [];
+      const actions = [];
+
+      // 1. 消费结构诊断
+      if (exp30.length === 0) {
+        lines.push('• 近期消费：近 30 天暂无日常支出记录，建议先坚持记满 7 天，系统就能准确识别你的最大开销漏斗。');
+        actions.push('每天花 3 秒把餐饮和购物记下来，先积累 1 周真实样本。');
+      } else {
+        const [topName, topVal] = topCats[0];
+        const topPct = totalExp30 > 0 ? Math.round((topVal / totalExp30) * 100) : 0;
+        const avgDay = Math.round((totalExp30 / Math.max(1, new Set(exp30.map((x) => x.date)).size)) * 100) / 100;
+        lines.push(`• 近期消费（近 30 天共 ${exp30.length} 笔，实付 ${fmt(totalExp30)}）：头号开销是「${topName}」（${fmt(topVal)}，占 ${topPct}%），记账日均花销 ${fmt(avgDay)}。`);
+        if (topPct >= 50) {
+          actions.push(`「${topName}」已占近 30 天支出的 ${topPct}%，下周重点盯住这一项，哪怕压降 15% 就能直接多留出 ${fmt(topVal * 0.15)}。`);
+        }
+        if (topCats.length >= 2) {
+          const second = topCats[1];
+          lines.push(`• 第二大开销为「${second[0]}」（${fmt(second[1])}，占 ${Math.round((second[1] / totalExp30) * 100)}%）。`);
+        }
+      }
+
+      // 2. 税费与损耗诊断（财商2）
+      if (tax30 > 0) {
+        lines.push(`• 税费与损耗（财商2）：近 30 天累计产生税费/估算增值税 ${fmt(tax30)}（其中本月含税消费拆出 ${fmt(s.taxImplicit)}，直接税费 ${fmt(s.taxDirect)}）。`);
+        if (s.taxImplicit > 20 && (cat30['日用购物'] || 0) > (cat30['餐饮'] || 0)) {
+          actions.push('日用购物隐含 13% 增值税偏高，减少冲动囤货等于直接替自己省下 13% 的无形税负。');
+        }
+      }
+
+      // 3. 收入与先付给自己（财商1 & 财商3）
+      const psTarget = Number(p.pay_self_target || 0);
+      const psGap = Math.max(0, psTarget - s.paySelf);
+      if (psTarget > 0) {
+        const psPct = Math.round((s.paySelf / psTarget) * 100);
+        lines.push(`• 先付给自己（财商3）：本月已留存 ${fmt(s.paySelf)} / 目标 ${fmt(psTarget)}（完成 ${psPct}%）。`);
+        if (psGap > 0) {
+          actions.push(`本月「先付给自己」还差 ${fmt(psGap)}，下次有进账先划出这笔再消费，别等月底剩多少算多少。`);
+        } else {
+          actions.push('本月「先付给自己」已达标，可考虑把下月目标小幅上调 10%。');
+        }
+      }
+      if (s.totalInc > 0 && s.incPassive === 0) {
+        lines.push(`• 收入结构（财商1）：本月收入 ${fmt(s.totalInc)} 全部为主动收入，被动收入仍为 ¥0。`);
+      } else if (s.incPassive > 0) {
+        lines.push(`• 收入结构（财商1）：本月被动收入 ${fmt(s.incPassive)}（占总收入 ${s.passiveShare}%，可覆盖本月开销的 ${s.passiveCover}%）。`);
+      }
+
+      // 4. 资产负债与生息资产质量（财商4）
+      if (b.assets === 0 && b.liab === 0) {
+        lines.push('• 资产负债表（财商4）：当前资产余额均为 ¥0，请先到「资产表」填入你的现金、基金/证券和负债余额。');
+        actions.push('花 2 分钟把银行卡、微信/支付宝和基金余额填进「资产表」，并点一次「定格本月净资产快照」。');
+      } else {
+        lines.push(`• 资产质量（财商4）：当前净资产 ${fmt(b.netWorth)}（总资产 ${fmt(b.assets)}，生息/投资资产占 ${b.cashflowPct}%，资产负债率 ${b.debtRatio}%）。`);
+        if (b.badDebt > 0) {
+          actions.push(`当前还有消费负债 ${fmt(b.badDebt)}，优先清掉高息/分期类消费负债，避免现金流被利息侵蚀。`);
+        }
+        if (b.cashflowPct < 40 && b.assets > 0) {
+          const needInv = Math.round(b.assets * 0.4 - b.cashflowAssets);
+          actions.push(`现金闲置比例偏高（生息资产仅占 ${b.cashflowPct}%），在留够应急备用金后，可逐步把约 ${fmt(Math.max(0, needInv))} 转向能产生现金流或长期增值的资产。`);
+        } else if (b.cashflowPct >= 40) {
+          actions.push(`生息资产占比 ${b.cashflowPct}% 结构不错，继续保持定投纪律，并定期在月底定格净资产快照追踪增速。`);
+        }
+      }
+
+      if (actions.length === 0) {
+        actions.push('保持当前记账与定投节奏，每周末花 2 分钟在首页更新「本周自填备忘」。');
+      }
+
+      // 5 维度各 20 分（总分 100 分）
+      // 1. 赚钱与被动收入 (20)
+      let sc1 = 0;
+      if (s.totalInc > 0) sc1 += 10;
+      if (s.incPassive > 0) sc1 += Math.min(10, Math.round((s.passiveShare / 20) * 10));
+      else if (b.cashflowAssets > 0) sc1 += 4; // 已布局生息资产给基础分
+
+      // 2. 税费与消费结构控制 (20)
+      let sc2 = 16;
+      if (exp30.length === 0) sc2 = 10;
+      else {
+        const effTaxPct = totalExp30 > 0 ? (tax30 / totalExp30) * 100 : 0;
+        const topPct = topCats.length ? (topCats[0][1] / totalExp30) * 100 : 0;
+        sc2 = 20;
+        if (effTaxPct > 10) sc2 -= 4;
+        else if (effTaxPct > 7) sc2 -= 2;
+        if (topPct > 65 && topCats[0][0] !== '房租水电') sc2 -= 4;
+        if (s.totalInc > 0 && s.totalOut > s.totalInc) sc2 -= 6;
+        sc2 = Math.max(4, Math.min(20, sc2));
+      }
+
+      // 3. 先付给自己与预算纪律 (20)
+      let sc3 = 0;
+      if (psTarget > 0) sc3 = Math.min(20, Math.round((s.paySelf / psTarget) * 20));
+      else if (s.paySelf > 0) sc3 = 14;
+
+      // 4. 资产质量与杠杆健康 (20)
+      let sc4 = 0;
+      if (b.assets > 0) {
+        const invScore = Math.min(12, Math.round((b.cashflowPct / 40) * 12));
+        const debtScore = b.badDebt === 0 ? 8 : (b.debtRatio <= 15 ? 5 : (b.debtRatio <= 35 ? 2 : 0));
+        sc4 = invScore + debtScore;
+      }
+
+      // 5. 记账与复盘习惯 (20)
+      const activeDays = new Set(recent30.map((x) => x.date)).size;
+      const wk = weekKeyStr();
+      const hasWeekly = Boolean((state.weekly_notes || {})[wk]);
+      const hasReview = Boolean(p.review_note && p.review_note.trim());
+      const hasSnap = typeof p.net_worth_snapshot === 'number';
+      let sc5 = Math.min(10, activeDays * 2) + (hasWeekly ? 4 : 0) + (hasSnap ? 3 : 0) + (hasReview ? 3 : 0);
+      sc5 = Math.min(20, sc5);
+
+      const totalScore = sc1 + sc2 + sc3 + sc4 + sc5;
+      const grade = totalScore >= 85 ? 'S · 优秀' : totalScore >= 70 ? 'A · 良好' : totalScore >= 55 ? 'B · 及格' : totalScore >= 40 ? 'C · 需改进' : 'D · 起步期';
+      const dims = [
+        { name: '财商1 · 赚钱与被动收入', score: sc1, max: 20 },
+        { name: '财商2 · 税费与消费控制', score: sc2, max: 20 },
+        { name: '财商3 · 先付给自己纪律', score: sc3, max: 20 },
+        { name: '财商4 · 资产质量与负债', score: sc4, max: 20 },
+        { name: '财商5 · 记账与复盘习惯', score: sc5, max: 20 }
+      ];
+
+      return {
+        generated_at: `${fmtDateCN(todayStr())} ${nowHM()}`,
+        total_score: totalScore,
+        grade,
+        dims,
+        findings: lines,
+        actions: actions.slice(0, 4)
+      };
+    }
+
+    function generateAIAdvice() {
+      const rep = buildDiagnosisReport();
+      state.last_ai_advice = rep;
+      persistState(true);
+      toast(`综合评分：${rep.total_score} 分（${rep.grade}）`);
+    }
+
+    function renderAIAdvice() {
+      const box = document.getElementById('aiAdviceBox');
+      const timeEl = document.getElementById('aiAdviceTime');
+      if (!box || !timeEl) return;
+      const rep = state.last_ai_advice;
+      if (!rep || !Array.isArray(rep.findings)) {
+        timeEl.textContent = '点击评分';
+        box.innerHTML = '<span style="color:var(--muted);">点击上方「一键生成评分与建议」，系统会自动按 100 分制给你打分并列出提分动作。</span>';
+        return;
+      }
+      timeEl.textContent = '更新于 ' + rep.generated_at;
+      const scoreColor = (rep.total_score || 0) >= 70 ? 'var(--green)' : (rep.total_score || 0) >= 50 ? 'var(--amber)' : 'var(--red)';
+      const scoreHead = typeof rep.total_score === 'number' ? `
+        <div style="display:flex;align-items:baseline;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <span style="font-size:30px;font-weight:800;color:${scoreColor};">${rep.total_score}</span>
+            <span style="font-size:13px;color:var(--muted);"> / 100 分</span>
+          </div>
+          <span class="badge ${rep.total_score >= 70 ? 'badge-green' : rep.total_score >= 50 ? 'badge-amber' : 'badge-red'}" style="font-size:12px;padding:4px 10px;">${escapeHtml(rep.grade || '')}</span>
+        </div>
+        <div style="display:grid;gap:7px;margin-bottom:12px;">
+          ${(rep.dims || []).map((d) => {
+            const pct = Math.round((d.score / d.max) * 100);
+            const barC = pct >= 75 ? 'var(--green)' : pct >= 50 ? 'var(--amber)' : 'var(--red)';
+            return `<div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                <span>${escapeHtml(d.name)}</span>
+                <span style="font-weight:700;">${d.score} / ${d.max}</span>
+              </div>
+              <div class="progress-bar" style="margin-top:0;height:6px;"><div class="progress-fill" style="width:${pct}%;background:${barC};"></div></div>
+            </div>`;
+          }).join('')}
+        </div>` : '';
+      const fHtml = rep.findings.map((l) => `<div style="margin-bottom:5px;">${escapeHtml(l)}</div>`).join('');
+      const aHtml = rep.actions.map((a, i) => `<div style="margin-bottom:4px;color:var(--green);font-weight:600;">${i + 1}. ${escapeHtml(a)}</div>`).join('');
+      box.innerHTML = `
+        ${scoreHead}
+        <div style="font-weight:700;margin-bottom:6px;color:var(--text);">近期财务分析</div>
+        ${fHtml}
+        <div style="font-weight:700;margin:10px 0 6px;color:var(--text);">提分行动建议</div>
+        ${aHtml}`;
+    }
+
+    function copyForDeepAI() {
+      const rep = buildDiagnosisReport();
+      const text = [
+        `【我的财商评分与摘要 · ${rep.generated_at}】综合评分：${rep.total_score}/100（${rep.grade}）`,
+        ...(rep.dims || []).map((d) => `- ${d.name}：${d.score}/${d.max}`),
+        '',
+        ...rep.findings,
+        '',
+        '请按《富爸爸提高你的财商》的思路，帮我深入分析最近消费和资产结构里最需要改进的地方，并给出下周具体行动建议（简洁直接，不要空话）。'
+      ].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast('已复制，直接粘贴给 77 或 Gemini 即可')).catch(() => toast('复制失败，请手动重试'));
+      } else {
+        toast('当前浏览器不支持自动复制');
+      }
     }
 
     function renderNetWorthChart() {
@@ -1544,6 +1775,7 @@
         accounts,
         monthly_plans,
         weekly_notes,
+        last_ai_advice: localNewer ? (local.last_ai_advice || cloud.last_ai_advice || null) : (cloud.last_ai_advice || local.last_ai_advice || null),
         deleted_ids: Array.from(delSet).slice(-300)
       };
     }
