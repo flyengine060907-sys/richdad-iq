@@ -710,27 +710,15 @@
           </p>
           <div class="grid-2">
             <div class="field">
-              <label>你的同步邮箱（首次使用会自动注册）</label>
-              <input id="sbEmail" class="input" type="email" placeholder="例如：jax@example.com" />
+              <label>你的同步邮箱（如 123456@qq.com）</label>
+              <input id="sbEmail" class="input" type="email" placeholder="例如：123456@qq.com" />
             </div>
             <div class="field">
               <label>你的同步密码（至少 6 位）</label>
-              <input id="sbPass" class="input" type="password" placeholder="至少 6 位" />
+              <input id="sbPass" class="input" type="password" placeholder="例如：123456" />
             </div>
           </div>
-          <details style="margin-bottom:10px;">
-            <summary class="card-sub" style="cursor:pointer;user-select:none;">高级连接参数（已自动填好，一般无需修改）</summary>
-            <div style="margin-top:8px;">
-              <div class="field">
-                <label>Supabase Project URL</label>
-                <input id="sbUrl" class="input" type="url" placeholder="https://xxxx.supabase.co" />
-              </div>
-              <div class="field">
-                <label>Supabase Publishable / Anon Key</label>
-                <input id="sbKey" class="input" type="password" placeholder="eyJ..." />
-              </div>
-            </div>
-          </details>
+          <p class="card-sub" style="margin-bottom:10px;">云端节点已锁定：richdad-iq（无需手动填任何密钥）</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
             <button class="btn btn-ghost" style="border-color:var(--green);color:var(--green);" onclick="connectCloud()">登录 / 注册并同步</button>
             <button class="btn btn-ghost" onclick="syncNow()">立即手动同步</button>
@@ -841,7 +829,7 @@
     const STORAGE_KEY = 'richdad_iq_state_v1';
     const CLOUD_CFG_KEY = 'richdad_iq_cloud_cfg_v1';
     const DEFAULT_SB_URL = 'https://iwilqoznqoixqkbdxxwu.supabase.co';
-    const DEFAULT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3aWxxb3pucW9peHFrYmR4eHd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MjkxMDMsImV4cCI6MjExNDIwNTEwM30.sqQmkgFXx78kjIf0lWWdFJUviqPZKo0YiccvyHxtP9o';
+    const DEFAULT_SB_KEY = 'sb_publishable_PegtSUEdyrJ2vmclL2NEMg_jWChPGdb';
 
     const TYPE_META = {
       expense: { label: '日常支出', badge: 'badge-red', sign: -1, cats: ['餐饮', '日用购物', '房租水电', '交通出行', '学习提升', '娱乐社交', '医疗其他'] },
@@ -1488,11 +1476,12 @@
     }
 
     async function connectCloud() {
-      const url = document.getElementById('sbUrl').value.trim() || DEFAULT_SB_URL;
-      const key = document.getElementById('sbKey').value.trim() || DEFAULT_SB_KEY;
+      const url = DEFAULT_SB_URL;
+      const key = DEFAULT_SB_KEY;
       const email = document.getElementById('sbEmail').value.trim();
       const pass = document.getElementById('sbPass').value;
       if (!email || !pass) { toast('请填写邮箱和密码'); return; }
+      if (!email.includes('@')) { toast('邮箱需包含 @，例如 123456@qq.com'); return; }
       if (pass.length < 6) { toast('密码至少需要 6 位'); return; }
       try {
         setSyncUI(false, '连接云端中...');
@@ -1572,19 +1561,13 @@
     }
 
     async function autoReconnectCloud() {
-      document.getElementById('sbUrl').value = DEFAULT_SB_URL;
-      document.getElementById('sbKey').value = DEFAULT_SB_KEY;
       try {
         const raw = localStorage.getItem(CLOUD_CFG_KEY);
         if (!raw) return;
         const cfg = JSON.parse(raw);
-        const url = cfg.url || DEFAULT_SB_URL;
-        const key = cfg.key || DEFAULT_SB_KEY;
-        document.getElementById('sbUrl').value = url;
-        document.getElementById('sbKey').value = key;
-        document.getElementById('sbEmail').value = cfg.email || '';
+        if (cfg.email) document.getElementById('sbEmail').value = cfg.email;
         const sdk = await loadSupabaseSDK();
-        sbClient = sdk.createClient(url, key);
+        sbClient = sdk.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
         const { data } = await sbClient.auth.getUser();
         if (data && data.user) {
           sbUser = data.user;
