@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="财商账本" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>个人财商账本 · Rich Dad IQ</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #162033;
+      --card-hover: #1d2a42;
+      --border: #24324a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --radius: 14px;
+      --nav-h: 64px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      display: none;
+    }
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #06281e;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .sync-dot.online { background: var(--green); }
+
+    /* Bottom Nav (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke-width: 2; }
+    .nav-btn.active { color: var(--green); font-weight: 600; }
+
+    /* Desktop Responsive */
+    @media (min-width: 820px) {
+      body { padding-bottom: 0; }
+      .bottom-nav { display: none; }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 220px;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 20px 14px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        gap: 6px;
+      }
+      .sidebar .brand { margin-bottom: 18px; padding: 0 6px; }
+      .topbar .brand { display: none; }
+      .side-btn {
+        background: none;
+        border: none;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.15s;
+      }
+      .side-btn:hover { background: var(--card); color: var(--text); }
+      .side-btn.active { background: var(--green-soft); color: var(--green); font-weight: 600; }
+      .side-btn svg { width: 18px; height: 18px; }
+      .main { padding: 24px 28px 40px; }
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-blue { color: var(--blue); }
+    .text-purple { color: var(--purple); }
+
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+
+    /* Quick Entry Form */
+    .type-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 480px) {
+      .type-pills { grid-template-columns: repeat(3, 1fr); }
+    }
+    .pill {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .pill.active-expense { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .pill.active-pay_self { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .pill.active-income_active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .pill.active-income_passive { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+    .pill.active-tax { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+    .amount-row {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+    }
+    .amount-row:focus-within { border-color: var(--green); }
+    .amount-prefix { font-size: 22px; font-weight: 700; color: var(--muted); margin-right: 8px; }
+    .amount-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 26px;
+      font-weight: 800;
+      width: 100%;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--green); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--green); color: #052e16; width: 100%; }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      padding: 6px 11px;
+      font-weight: 600;
+    }
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12px;
+      padding: 5px 9px;
+      font-weight: 600;
+    }
+
+    /* List Items */
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid rgba(36, 50, 74, 0.7);
+      gap: 10px;
+    }
+    .tx-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .tx-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tx-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tx-amt { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* Month Switcher */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+    .month-label { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Statement Rows */
+    .stmt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+      font-size: 13px;
+    }
+    .stmt-row:last-child { border-bottom: none; }
+    .stmt-row.total { font-weight: 800; font-size: 15px; padding-top: 12px; border-top: 1px solid var(--border); border-bottom: none; }
+
+    /* IQ Meter */
+    .iq-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .iq-name { font-size: 13px; font-weight: 700; }
+    .iq-desc { font-size: 11px; color: var(--muted); }
+    .iq-val { font-size: 14px; font-weight: 800; text-align: right; white-space: nowrap; }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #052e16;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .chart-box { width: 100%; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">¥</div>
+        <div>
+          <h1>财商账本</h1>
+          <p>Rich Dad 5 IQ</p>
+        </div>
+      </div>
+      <button class="side-btn active" data-tab="log" onclick="switchTab('log')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+        快速记账
+      </button>
+      <button class="side-btn" data-tab="cashflow" onclick="switchTab('cashflow')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 6-6"/></svg>
+        现金流 / 损益
+      </button>
+      <button class="side-btn" data-tab="balance" onclick="switchTab('balance')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+        资产负债表
+      </button>
+      <button class="side-btn" data-tab="iq" onclick="switchTab('iq')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        财商看板与同步
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-icon">¥</div>
+          <div>
+            <h1>财商账本</h1>
+            <p>Rich Dad 5 IQ · CNY</p>
+          </div>
+        </div>
+        <button class="sync-pill" onclick="switchTab('iq')">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncStatusText">本地模式（点击配置云同步）</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: 快速记账 -->
+      <section id="page-log" class="page active">
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="openBudgetModal()">
+            <div class="card-head" style="margin-bottom:4px;">
+              <span class="kpi-label" style="margin:0;">本月剩余可花预算</span>
+              <span class="card-sub">点击设置</span>
+            </div>
+            <div id="kpiBudgetLeft" class="kpi-val">¥0</div>
+            <div id="kpiBudgetSub" class="kpi-sub">预算 ¥0 · 已花 ¥0</div>
+            <div class="progress-bar"><div id="barBudget" class="progress-fill" style="width:0%"></div></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="openBudgetModal()">
+            <div class="card-head" style="margin-bottom:4px;">
+              <span class="kpi-label" style="margin:0;">财商3 · 先付给自己进度</span>
+              <span id="kpiPaySelfPct" class="badge badge-green">0%</span>
+            </div>
+            <div id="kpiPaySelfVal" class="kpi-val text-green">¥0</div>
+            <div id="kpiPaySelfSub" class="kpi-sub">本月目标 ¥0</div>
+            <div class="progress-bar"><div id="barPaySelf" class="progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">3 秒记一笔</span>
+            <span class="card-sub">只管记收支，零负担</span>
+          </div>
+
+          <div class="type-pills" id="typePills">
+            <button class="pill active-expense" data-type="expense" onclick="selectType('expense')">日常支出</button>
+            <button class="pill" data-type="pay_self" onclick="selectType('pay_self')">先付给自己</button>
+            <button class="pill" data-type="income_active" onclick="selectType('income_active')">主动收入</button>
+            <button class="pill" data-type="income_passive" onclick="selectType('income_passive')">被动收入</button>
+            <button class="pill" data-type="tax" onclick="selectType('tax')">税费/成本</button>
+          </div>
+
+          <div class="amount-row">
+            <span class="amount-prefix">¥</span>
+            <input id="txAmount" class="amount-input" type="number" inputmode="decimal" step="0.01" placeholder="0.00" />
+          </div>
+
+          <div id="categoryChips" class="chip-row"></div>
+
+          <div class="form-row">
+            <input id="txNote" class="input" type="text" placeholder="备注（选填，例如：午饭 / 沪深300定投）" />
+            <input id="txDate" class="input" type="date" />
+          </div>
+
+          <button class="btn btn-primary" onclick="addTransaction()">保存记录</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">最近流水</span>
+            <span id="txCountLabel" class="card-sub">0 笔</span>
+          </div>
+          <div id="recentTxList" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 现金流 / 损益表 -->
+      <section id="page-cashflow" class="page">
+        <div class="month-bar">
+          <button class="btn btn-ghost" onclick="shiftMonth(-1)">‹ 上月</button>
+          <span id="cfMonthLabel" class="month-label">2026-12</span>
+          <button class="btn btn-ghost" onclick="shiftMonth(1)">下月 ›</button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="kpi-label">月总收入（财商1）</div>
+            <div id="cfTotalIncome" class="kpi-val text-blue">¥0</div>
+            <div id="cfPassiveRatio" class="kpi-sub">被动收入占比 0%</div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="kpi-label">月总支出与税费</div>
+            <div id="cfTotalOut" class="kpi-val text-red">¥0</div>
+            <div id="cfTaxRatio" class="kpi-sub">税费/损耗占比 0%</div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="kpi-label">月净现金流 / 结余率</div>
+            <div id="cfNet" class="kpi-val text-green">¥0</div>
+            <div id="cfSaveRate" class="kpi-sub">综合留存率 0%</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">收入结构（财商 1：赚钱能力）</span>
+            </div>
+            <div id="cfIncomeRows"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">流出结构（财商 2 & 3：保护与预算）</span>
+            </div>
+            <div id="cfExpenseRows"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">本月全部流水</span>
+            <span id="cfMonthTxCount" class="card-sub">0 笔</span>
+          </div>
+          <div id="cfMonthTxList" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 资产负债表 -->
+      <section id="page-balance" class="page">
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="kpi-label">当前净资产（资产 - 负债）</div>
+            <div id="bsNetWorth" class="kpi-val text-green">¥0</div>
+            <div id="bsAssetsVsLiab" class="kpi-sub">资产 ¥0 · 负债 ¥0</div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="kpi-label">生息/投资资产占比（财商4）</div>
+            <div id="bsCashflowPct" class="kpi-val text-purple">0%</div>
+            <div id="bsCashflowVal" class="kpi-sub">能生钱的资产 ¥0</div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="kpi-label">资产负债率</div>
+            <div id="bsDebtRatio" class="kpi-val text-amber">0%</div>
+            <div id="bsGoodDebtSub" class="kpi-sub">消费负债 ¥0 · 良性杠杆 ¥0</div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <span class="card-sub">月底花 2 分钟点开下面各项更新余额即可，不用和日常零花钱硬对账。</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost" onclick="openAccountModal()">+ 添加资产/负债</button>
+            <button class="btn btn-ghost" style="border-color:var(--green);color:var(--green);" onclick="saveNetWorthSnapshot()">定格本月净资产快照</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title text-green">资产（Assets）</span>
+              <span id="bsAssetTotal" class="card-title text-green">¥0</span>
+            </div>
+            <div id="assetList" class="tx-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title text-red">负债（Liabilities）</span>
+              <span id="bsLiabTotal" class="card-title text-red">¥0</span>
+            </div>
+            <div id="liabList" class="tx-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 财商看板与同步 -->
+      <section id="page-iq" class="page">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">富爸爸五大财商仪表盘</span>
+            <span id="iqMonthTag" class="card-sub">本月实时</span>
+          </div>
+          <div id="iqMeters"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">净资产趋势曲线</span>
+            <span class="card-sub">按月快照自动绘制</span>
+          </div>
+          <div id="netWorthChart" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">财商 5 · 本月复盘一句话</span>
+            <button class="btn btn-ghost" onclick="saveReviewNote()">保存复盘</button>
+          </div>
+          <textarea id="reviewNoteInput" rows="3" placeholder="记录本月最值的一笔投入、踩过的坑，或下月要调整的财务动作..."></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">手机 + 电脑云端实时同步</span>
+            <span id="cloudBadge" class="badge badge-amber">未登录</span>
+          </div>
+          <p class="card-sub" style="margin-bottom:12px;">
+            云端数据库已自动配好。输入你自己设定的邮箱和密码点「登录 / 注册并同步」即可开启手机与电脑双向实时同步（首次输入会自动为你创建账号，数据仅本人可见）。
+          </p>
+          <div class="grid-2">
+            <div class="field">
+              <label>你的同步邮箱（首次使用会自动注册）</label>
+              <input id="sbEmail" class="input" type="email" placeholder="例如：jax@example.com" />
+            </div>
+            <div class="field">
+              <label>你的同步密码（至少 6 位）</label>
+              <input id="sbPass" class="input" type="password" placeholder="至少 6 位" />
+            </div>
+          </div>
+          <details style="margin-bottom:10px;">
+            <summary class="card-sub" style="cursor:pointer;user-select:none;">高级连接参数（已自动填好，一般无需修改）</summary>
+            <div style="margin-top:8px;">
+              <div class="field">
+                <label>Supabase Project URL</label>
+                <input id="sbUrl" class="input" type="url" placeholder="https://xxxx.supabase.co" />
+              </div>
+              <div class="field">
+                <label>Supabase Publishable / Anon Key</label>
+                <input id="sbKey" class="input" type="password" placeholder="eyJ..." />
+              </div>
+            </div>
+          </details>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+            <button class="btn btn-ghost" style="border-color:var(--green);color:var(--green);" onclick="connectCloud()">登录 / 注册并同步</button>
+            <button class="btn btn-ghost" onclick="syncNow()">立即手动同步</button>
+            <button class="btn btn-ghost" onclick="disconnectCloud()">退出登录</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">数据备份与导出</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-ghost" onclick="exportCSV()">导出流水 CSV（Excel 可打开）</button>
+            <button class="btn btn-ghost" onclick="exportJSON()">导出全量 JSON 备份</button>
+            <label class="btn btn-ghost" style="cursor:pointer;">
+              导入 JSON 备份
+              <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="log" onclick="switchTab('log')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+      <span>记账</span>
+    </button>
+    <button class="nav-btn" data-tab="cashflow" onclick="switchTab('cashflow')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 6-6"/></svg>
+      <span>现金流</span>
+    </button>
+    <button class="nav-btn" data-tab="balance" onclick="switchTab('balance')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+      <span>资产表</span>
+    </button>
+    <button class="nav-btn" data-tab="iq" onclick="switchTab('iq')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>财商</span>
+    </button>
+  </nav>
+
+  <!-- Modal: 月度预算与先付给自己目标 -->
+  <div id="budgetModal" class="modal-mask" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3>设置本月预算与目标（<span id="bmMonth"></span>）</h3>
+      <div class="field">
+        <label>本月日常支出预算上限（¥）</label>
+        <input id="bmExpenseBudget" class="input" type="number" step="100" placeholder="例如：3000" />
+      </div>
+      <div class="field">
+        <label>财商 3 · 本月「先付给自己」目标（¥）</label>
+        <input id="bmPaySelfTarget" class="input" type="number" step="100" placeholder="例如：1500" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModals()">取消</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="saveBudgetModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 添加/编辑资产或负债 -->
+  <div id="accountModal" class="modal-mask" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3 id="amTitle">添加资产 / 负债项</h3>
+      <input type="hidden" id="amId" />
+      <div class="field">
+        <label>名称</label>
+        <input id="amName" class="input" type="text" placeholder="例如：微信零钱 / 券商账户 / 信用卡待还" />
+      </div>
+      <div class="field">
+        <label>类型</label>
+        <select id="amSide" onchange="updateSubTypeOptions()">
+          <option value="asset">资产（Asset）</option>
+          <option value="liability">负债（Liability）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>细分类别</label>
+        <select id="amSubType"></select>
+      </div>
+      <div class="field">
+        <label>当前余额 / 估值（¥）</label>
+        <input id="amBalance" class="input" type="number" step="0.01" placeholder="0.00" />
+      </div>
+      <div class="modal-actions">
+        <button id="amDeleteBtn" class="btn btn-danger" style="display:none;" onclick="deleteAccount()">删除</button>
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModals()">取消</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="saveAccountModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'richdad_iq_state_v1';
+    const CLOUD_CFG_KEY = 'richdad_iq_cloud_cfg_v1';
+    const DEFAULT_SB_URL = 'https://iwilqoznqoixqkbdxxwu.supabase.co';
+    const DEFAULT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3aWxxb3pucW9peHFrYmR4eHd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MjkxMDMsImV4cCI6MjExNDIwNTEwM30.sqQmkgFXx78kjIf0lWWdFJUviqPZKo0YiccvyHxtP9o';
+
+    const TYPE_META = {
+      expense: { label: '日常支出', badge: 'badge-red', sign: -1, cats: ['餐饮', '房租水电', '交通出行', '日用购物', '学习提升', '娱乐社交', '医疗其他'] },
+      pay_self: { label: '先付给自己', badge: 'badge-green', sign: 0, cats: ['指数定投', '股票/证券', '应急储蓄', '黄金/固收', '专项备考基金'] },
+      income_active: { label: '主动收入', badge: 'badge-blue', sign: 1, cats: ['工资/生活费', '兼职副业', '奖金补贴', '其他主动收入'] },
+      income_passive: { label: '被动收入', badge: 'badge-purple', sign: 1, cats: ['股息分红', '投资收益', '利息收益', '租金/版权'] },
+      tax: { label: '税费/成本', badge: 'badge-amber', sign: -1, cats: ['个税/社保', '交易手续费', '贷款/分期利息', '汇率/服务费'] }
+    };
+
+    const SUBTYPE_META = {
+      asset: [
+        { val: 'cash', label: '现金 / 活期存款', cashflow: false },
+        { val: 'investment', label: '生息 / 证券投资（能生钱）', cashflow: true },
+        { val: 'fixed', label: '其他资产 / 固定资产', cashflow: false }
+      ],
+      liability: [
+        { val: 'bad_debt', label: '消费负债（信用卡/花呗/分期）', cashflow: false },
+        { val: 'good_debt', label: '良性杠杆负债（用于生息资产）', cashflow: false }
+      ]
+    };
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function ymStr(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function defaultState() {
+      return {
+        updated_at: new Date().toISOString(),
+        transactions: [],
+        accounts: [
+          { id: 'acc_cash', name: '银行卡 / 微信支付宝活期', side: 'asset', sub_type: 'cash', balance: 0, updated_at: todayStr() },
+          { id: 'acc_inv', name: '证券 / 基金生息账户', side: 'asset', sub_type: 'investment', balance: 0, updated_at: todayStr() },
+          { id: 'acc_debt', name: '信用卡 / 短期消费待还', side: 'liability', sub_type: 'bad_debt', balance: 0, updated_at: todayStr() }
+        ],
+        monthly_plans: {}
+      };
+    }
+
+    let state = loadLocalState();
+    let currentType = 'expense';
+    let currentCat = TYPE_META.expense.cats[0];
+    let viewMonth = ymStr();
+    let sbClient = null;
+    let sbUser = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.transactions)) return parsed;
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function persistState(pushCloud = true) {
+      state.updated_at = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (pushCloud && sbClient && sbUser) {
+        pushToCloud().catch(() => {});
+      }
+    }
+
+    function fmt(n) {
+      const num = Number(n || 0);
+      const sign = num < 0 ? '-' : '';
+      return sign + '¥' + Math.abs(num).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      renderAll();
+    }
+
+    /* Quick Log */
+    function selectType(type) {
+      currentType = type;
+      currentCat = TYPE_META[type].cats[0];
+      document.querySelectorAll('#typePills .pill').forEach((btn) => {
+        btn.className = 'pill' + (btn.dataset.type === type ? ' active-' + type : '');
+      });
+      renderCategoryChips();
+    }
+
+    function renderCategoryChips() {
+      const box = document.getElementById('categoryChips');
+      box.innerHTML = TYPE_META[currentType].cats.map((c) =>
+        `<button class="chip ${c === currentCat ? 'selected' : ''}" onclick="selectCat('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function selectCat(c) {
+      currentCat = c;
+      renderCategoryChips();
+    }
+
+    function addTransaction() {
+      const amt = parseFloat(document.getElementById('txAmount').value);
+      if (!amt || amt <= 0) { toast('请输入大于 0 的金额'); return; }
+      const date = document.getElementById('txDate').value || todayStr();
+      const note = document.getElementById('txNote').value.trim();
+      state.transactions.unshift({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date,
+        type: currentType,
+        category: currentCat,
+        amount: Math.round(amt * 100) / 100,
+        note
+      });
+      state.transactions.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      persistState(true);
+      toast('已记账');
+    }
+
+    function deleteTransaction(id) {
+      state.transactions = state.transactions.filter((t) => t.id !== id);
+      persistState(true);
+      toast('已删除');
+    }
+
+    function getPlan(ym) {
+      if (!state.monthly_plans[ym]) {
+        state.monthly_plans[ym] = { expense_budget: 3000, pay_self_target: 1000, net_worth_snapshot: null, review_note: '' };
+      }
+      return state.monthly_plans[ym];
+    }
+
+    function calcMonthStats(ym) {
+      const txs = state.transactions.filter((t) => t.date.startsWith(ym));
+      let incActive = 0, incPassive = 0, exp = 0, tax = 0, paySelf = 0;
+      const expByCat = {};
+      for (const t of txs) {
+        const a = Number(t.amount || 0);
+        if (t.type === 'income_active') incActive += a;
+        else if (t.type === 'income_passive') incPassive += a;
+        else if (t.type === 'expense') { exp += a; expByCat[t.category] = (expByCat[t.category] || 0) + a; }
+        else if (t.type === 'tax') tax += a;
+        else if (t.type === 'pay_self') paySelf += a;
+      }
+      const totalInc = incActive + incPassive;
+      const totalOut = exp + tax;
+      const netCashflow = totalInc - totalOut;
+      const saveRate = totalInc > 0 ? Math.round(((netCashflow) / totalInc) * 100) : 0;
+      const passiveShare = totalInc > 0 ? Math.round((incPassive / totalInc) * 100) : 0;
+      const taxShare = totalInc > 0 ? Math.round((tax / totalInc) * 100) : 0;
+      const passiveCover = totalOut > 0 ? Math.round((incPassive / totalOut) * 100) : 0;
+      return { txs, incActive, incPassive, totalInc, exp, tax, totalOut, paySelf, netCashflow, saveRate, passiveShare, taxShare, passiveCover, expByCat };
+    }
+
+    function calcBalanceStats() {
+      let assets = 0, liab = 0, cashflowAssets = 0, badDebt = 0, goodDebt = 0;
+      for (const a of state.accounts) {
+        const b = Number(a.balance || 0);
+        if (a.side === 'asset') {
+          assets += b;
+          if (a.sub_type === 'investment') cashflowAssets += b;
+        } else {
+          liab += b;
+          if (a.sub_type === 'good_debt') goodDebt += b;
+          else badDebt += b;
+        }
+      }
+      const netWorth = assets - liab;
+      const cashflowPct = assets > 0 ? Math.round((cashflowAssets / assets) * 100) : 0;
+      const debtRatio = assets > 0 ? Math.round((liab / assets) * 100) : 0;
+      return { assets, liab, netWorth, cashflowAssets, cashflowPct, badDebt, goodDebt, debtRatio };
+    }
+
+    function renderTxRow(t) {
+      const m = TYPE_META[t.type] || TYPE_META.expense;
+      const color = t.type === 'expense' ? 'text-red' : t.type === 'tax' ? 'text-amber' : t.type === 'pay_self' ? 'text-green' : t.type === 'income_passive' ? 'text-purple' : 'text-blue';
+      const prefix = (t.type === 'expense' || t.type === 'tax') ? '-' : (t.type === 'pay_self' ? '→ ' : '+');
+      return `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-title">
+              <span>${escapeHtml(t.category)}</span>
+              <span class="badge ${m.badge}">${m.label}</span>
+            </div>
+            <div class="tx-meta">${t.date}${t.note ? ' · ' + escapeHtml(t.note) : ''}</div>
+          </div>
+          <div class="tx-right">
+            <span class="tx-amt ${color}">${prefix}${fmt(t.amount)}</span>
+            <button class="btn btn-danger" onclick="deleteTransaction('${t.id}')">删</button>
+          </div>
+        </div>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderLogPage() {
+      const ym = ymStr();
+      const s = calcMonthStats(ym);
+      const p = getPlan(ym);
+      const budgetLeft = (p.expense_budget || 0) - s.exp;
+      const budgetPct = p.expense_budget > 0 ? Math.min(100, Math.round((s.exp / p.expense_budget) * 100)) : 0;
+      document.getElementById('kpiBudgetLeft').textContent = fmt(budgetLeft);
+      document.getElementById('kpiBudgetLeft').className = 'kpi-val ' + (budgetLeft < 0 ? 'text-red' : 'text-text');
+      document.getElementById('kpiBudgetSub').textContent = `预算 ${fmt(p.expense_budget)} · 已花 ${fmt(s.exp)}`;
+      const barB = document.getElementById('barBudget');
+      barB.style.width = budgetPct + '%';
+      barB.style.background = budgetPct > 90 ? 'var(--red)' : budgetPct > 70 ? 'var(--amber)' : 'var(--blue)';
+
+      const psPct = p.pay_self_target > 0 ? Math.min(100, Math.round((s.paySelf / p.pay_self_target) * 100)) : 0;
+      document.getElementById('kpiPaySelfVal').textContent = fmt(s.paySelf);
+      document.getElementById('kpiPaySelfPct').textContent = psPct + '%';
+      document.getElementById('kpiPaySelfSub').textContent = `本月目标 ${fmt(p.pay_self_target)}`;
+      document.getElementById('barPaySelf').style.width = psPct + '%';
+
+      const recent = state.transactions.slice(0, 15);
+      document.getElementById('txCountLabel').textContent = `共 ${state.transactions.length} 笔`;
+      document.getElementById('recentTxList').innerHTML = recent.length
+        ? recent.map(renderTxRow).join('')
+        : '<div class="empty">还没有记录，输入金额记下今天第一笔吧</div>';
+    }
+
+    function shiftMonth(delta) {
+      const [y, m] = viewMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      viewMonth = ymStr(d);
+      renderCashflowPage();
+    }
+
+    function renderCashflowPage() {
+      document.getElementById('cfMonthLabel').textContent = viewMonth;
+      const s = calcMonthStats(viewMonth);
+      document.getElementById('cfTotalIncome').textContent = fmt(s.totalInc);
+      document.getElementById('cfPassiveRatio').textContent = `被动收入占比 ${s.passiveShare}%`;
+      document.getElementById('cfTotalOut').textContent = fmt(s.totalOut);
+      document.getElementById('cfTaxRatio').textContent = `税费/损耗占比 ${s.taxShare}%`;
+      document.getElementById('cfNet').textContent = fmt(s.netCashflow);
+      document.getElementById('cfNet').className = 'kpi-val ' + (s.netCashflow >= 0 ? 'text-green' : 'text-red');
+      document.getElementById('cfSaveRate').textContent = `结余率 ${s.saveRate}% · 被动覆盖 ${s.passiveCover}%`;
+
+      document.getElementById('cfIncomeRows').innerHTML = `
+        <div class="stmt-row"><span>主动收入（工资/副业等）</span><span class="text-blue">${fmt(s.incActive)}</span></div>
+        <div class="stmt-row"><span>被动 / 投资收入（股息/收益等）</span><span class="text-purple">${fmt(s.incPassive)}</span></div>
+        <div class="stmt-row total"><span>月总收入</span><span class="text-blue">${fmt(s.totalInc)}</span></div>`;
+
+      const catRows = Object.entries(s.expByCat)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `<div class="stmt-row"><span style="color:var(--muted);padding-left:10px;">· ${escapeHtml(k)}</span><span>${fmt(v)}</span></div>`)
+        .join('');
+
+      document.getElementById('cfExpenseRows').innerHTML = `
+        <div class="stmt-row"><span>先付给自己（储蓄/定投留存）</span><span class="text-green">${fmt(s.paySelf)}</span></div>
+        <div class="stmt-row"><span>日常消费支出</span><span class="text-red">${fmt(s.exp)}</span></div>
+        ${catRows}
+        <div class="stmt-row"><span>税费与摩擦成本（财商2）</span><span class="text-amber">${fmt(s.tax)}</span></div>
+        <div class="stmt-row total"><span>实际流出合计（不含先付给自己）</span><span class="text-red">${fmt(s.totalOut)}</span></div>`;
+
+      document.getElementById('cfMonthTxCount').textContent = `${s.txs.length} 笔`;
+      document.getElementById('cfMonthTxList').innerHTML = s.txs.length
+        ? s.txs.map(renderTxRow).join('')
+        : '<div class="empty">这个月暂无流水记录</div>';
+    }
+
+    function renderBalancePage() {
+      const b = calcBalanceStats();
+      document.getElementById('bsNetWorth').textContent = fmt(b.netWorth);
+      document.getElementById('bsNetWorth').className = 'kpi-val ' + (b.netWorth >= 0 ? 'text-green' : 'text-red');
+      document.getElementById('bsAssetsVsLiab').textContent = `资产 ${fmt(b.assets)} · 负债 ${fmt(b.liab)}`;
+      document.getElementById('bsCashflowPct').textContent = b.cashflowPct + '%';
+      document.getElementById('bsCashflowVal').textContent = `能生钱的资产 ${fmt(b.cashflowAssets)}`;
+      document.getElementById('bsDebtRatio').textContent = b.debtRatio + '%';
+      document.getElementById('bsGoodDebtSub').textContent = `消费负债 ${fmt(b.badDebt)} · 良性杠杆 ${fmt(b.goodDebt)}`;
+      document.getElementById('bsAssetTotal').textContent = fmt(b.assets);
+      document.getElementById('bsLiabTotal').textContent = fmt(b.liab);
+
+      const assets = state.accounts.filter((a) => a.side === 'asset');
+      const liabs = state.accounts.filter((a) => a.side === 'liability');
+
+      const renderAcc = (a) => {
+        const sub = (SUBTYPE_META[a.side] || []).find((x) => x.val === a.sub_type);
+        const badge = a.side === 'asset'
+          ? (a.sub_type === 'investment' ? '<span class="badge badge-purple">生钱资产</span>' : '<span class="badge badge-green">资产</span>')
+          : (a.sub_type === 'good_debt' ? '<span class="badge badge-amber">良性杠杆</span>' : '<span class="badge badge-red">消费负债</span>');
+        return `
+          <div class="tx-item" style="cursor:pointer;" onclick="openAccountModal('${a.id}')">
+            <div class="tx-left">
+              <div class="tx-title"><span>${escapeHtml(a.name)}</span>${badge}</div>
+              <div class="tx-meta">${sub ? sub.label : ''} · 更新 ${a.updated_at || '-'}</div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amt ${a.side === 'asset' ? 'text-green' : 'text-red'}">${fmt(a.balance)}</span>
+            </div>
+          </div>`;
+      };
+
+      document.getElementById('assetList').innerHTML = assets.length ? assets.map(renderAcc).join('') : '<div class="empty">点击上方添加资产项</div>';
+      document.getElementById('liabList').innerHTML = liabs.length ? liabs.map(renderAcc).join('') : '<div class="empty">目前无负债</div>';
+    }
+
+    function saveNetWorthSnapshot() {
+      const ym = ymStr();
+      const b = calcBalanceStats();
+      const p = getPlan(ym);
+      p.net_worth_snapshot = b.netWorth;
+      persistState(true);
+      toast(`已定格 ${ym} 净资产快照：${fmt(b.netWorth)}`);
+    }
+
+    function renderIQPage() {
+      const ym = ymStr();
+      const s = calcMonthStats(ym);
+      const b = calcBalanceStats();
+      const p = getPlan(ym);
+      document.getElementById('iqMonthTag').textContent = ym;
+
+      const psPct = p.pay_self_target > 0 ? Math.round((s.paySelf / p.pay_self_target) * 100) : 0;
+      document.getElementById('iqMeters').innerHTML = `
+        <div class="iq-item">
+          <div><div class="iq-name">财商 1 · 赚钱能力</div><div class="iq-desc">本月总收入与被动收入占比</div></div>
+          <div class="iq-val text-blue">${fmt(s.totalInc)}<div style="font-size:11px;color:var(--muted);">被动占 ${s.passiveShare}%</div></div>
+        </div>
+        <div class="iq-item">
+          <div><div class="iq-name">财商 2 · 保护资产（税费与损耗）</div><div class="iq-desc">个税、手续费、利息占总收入比例（越低越好）</div></div>
+          <div class="iq-val text-amber">${fmt(s.tax)}<div style="font-size:11px;color:var(--muted);">占收入 ${s.taxShare}%</div></div>
+        </div>
+        <div class="iq-item">
+          <div><div class="iq-name">财商 3 · 预算与先付给自己</div><div class="iq-desc">先留存给自己再消费 · 目标完成度</div></div>
+          <div class="iq-val text-green">${fmt(s.paySelf)}<div style="font-size:11px;color:var(--muted);">完成 ${psPct}% · 结余率 ${s.saveRate}%</div></div>
+        </div>
+        <div class="iq-item">
+          <div><div class="iq-name">财商 4 · 杠杆与资产质量</div><div class="iq-desc">能生钱的生息/投资资产占比与负债率</div></div>
+          <div class="iq-val text-purple">生息 ${b.cashflowPct}%<div style="font-size:11px;color:var(--muted);">负债率 ${b.debtRatio}%</div></div>
+        </div>
+        <div class="iq-item">
+          <div><div class="iq-name">财商 5 · 财务信息与自由度</div><div class="iq-desc">被动收入覆盖本月日常支出的比例</div></div>
+          <div class="iq-val text-green">${s.passiveCover}%<div style="font-size:11px;color:var(--muted);">净资产 ${fmt(b.netWorth)}</div></div>
+        </div>`;
+
+      document.getElementById('reviewNoteInput').value = p.review_note || '';
+      renderNetWorthChart();
+    }
+
+    function renderNetWorthChart() {
+      const box = document.getElementById('netWorthChart');
+      const pts = Object.entries(state.monthly_plans)
+        .filter(([, v]) => v && typeof v.net_worth_snapshot === 'number')
+        .sort((a, b) => a[0].localeCompare(b[0]));
+
+      const ym = ymStr();
+      const b = calcBalanceStats();
+      if (!pts.find(([m]) => m === ym)) {
+        pts.push([ym, { net_worth_snapshot: b.netWorth }]);
+      }
+
+      if (pts.length === 0) {
+        box.innerHTML = '<div class="empty">在「资产表」点一次“定格本月净资产快照”就会开始绘制曲线</div>';
+        return;
+      }
+
+      const W = 540, H = 180, padL = 56, padR = 24, padT = 20, padB = 30;
+      const vals = pts.map(([, v]) => v.net_worth_snapshot);
+      let minV = Math.min(...vals, 0), maxV = Math.max(...vals, 100);
+      if (minV === maxV) maxV = minV + 100;
+
+      const xOf = (i) => pts.length === 1 ? (W - padL - padR) / 2 + padL : padL + (i / (pts.length - 1)) * (W - padL - padR);
+      const yOf = (v) => padT + (1 - (v - minV) / (maxV - minV)) * (H - padT - padB);
+
+      const poly = pts.map(([, v], i) => `${xOf(i).toFixed(1)},${yOf(v.net_worth_snapshot).toFixed(1)}`).join(' ');
+      const circles = pts.map(([m, v], i) => {
+        const x = xOf(i), y = yOf(v.net_worth_snapshot);
+        return `
+          <circle cx="${x}" cy="${y}" r="4.5" fill="#10b981"/>
+          <text x="${x}" y="${y - 10}" fill="#f1f5f9" font-size="11" text-anchor="middle">${fmt(v.net_worth_snapshot)}</text>
+          <text x="${x}" y="${H - 8}" fill="#94a3b8" font-size="11" text-anchor="middle">${m.slice(2)}</text>`;
+      }).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:600px;height:auto;display:block;margin:0 auto;">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#24324a" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#24324a"/>
+          ${pts.length > 1 ? `<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${poly}"/>` : ''}
+          ${circles}
+        </svg>`;
+    }
+
+    function saveReviewNote() {
+      const ym = ymStr();
+      getPlan(ym).review_note = document.getElementById('reviewNoteInput').value.trim();
+      persistState(true);
+      toast('复盘已保存');
+    }
+
+    /* Modals */
+    function openBudgetModal() {
+      const ym = ymStr();
+      const p = getPlan(ym);
+      document.getElementById('bmMonth').textContent = ym;
+      document.getElementById('bmExpenseBudget').value = p.expense_budget || '';
+      document.getElementById('bmPaySelfTarget').value = p.pay_self_target || '';
+      document.getElementById('budgetModal').classList.add('open');
+    }
+
+    function saveBudgetModal() {
+      const ym = ymStr();
+      const p = getPlan(ym);
+      p.expense_budget = Math.max(0, parseFloat(document.getElementById('bmExpenseBudget').value) || 0);
+      p.pay_self_target = Math.max(0, parseFloat(document.getElementById('bmPaySelfTarget').value) || 0);
+      closeModals();
+      persistState(true);
+      toast('预算目标已更新');
+    }
+
+    function updateSubTypeOptions(selected) {
+      const side = document.getElementById('amSide').value;
+      const sel = document.getElementById('amSubType');
+      sel.innerHTML = SUBTYPE_META[side].map((o) => `<option value="${o.val}">${o.label}</option>`).join('');
+      if (selected) sel.value = selected;
+    }
+
+    function openAccountModal(id) {
+      const acc = id ? state.accounts.find((a) => a.id === id) : null;
+      document.getElementById('amTitle').textContent = acc ? '更新余额 / 编辑项目' : '添加资产 / 负债项';
+      document.getElementById('amId').value = acc ? acc.id : '';
+      document.getElementById('amName').value = acc ? acc.name : '';
+      document.getElementById('amSide').value = acc ? acc.side : 'asset';
+      updateSubTypeOptions(acc ? acc.sub_type : null);
+      document.getElementById('amBalance').value = acc ? acc.balance : '';
+      document.getElementById('amDeleteBtn').style.display = acc ? 'inline-flex' : 'none';
+      document.getElementById('accountModal').classList.add('open');
+    }
+
+    function saveAccountModal() {
+      const id = document.getElementById('amId').value;
+      const name = document.getElementById('amName').value.trim();
+      const side = document.getElementById('amSide').value;
+      const sub_type = document.getElementById('amSubType').value;
+      const balance = Math.max(0, parseFloat(document.getElementById('amBalance').value) || 0);
+      if (!name) { toast('请填写名称'); return; }
+      if (id) {
+        const idx = state.accounts.findIndex((a) => a.id === id);
+        if (idx >= 0) state.accounts[idx] = { id, name, side, sub_type, balance, updated_at: todayStr() };
+      } else {
+        state.accounts.push({ id: 'acc_' + Date.now(), name, side, sub_type, balance, updated_at: todayStr() });
+      }
+      closeModals();
+      persistState(true);
+      toast('资产负债表已更新');
+    }
+
+    function deleteAccount() {
+      const id = document.getElementById('amId').value;
+      if (!id) return;
+      state.accounts = state.accounts.filter((a) => a.id !== id);
+      closeModals();
+      persistState(true);
+      toast('已删除项目');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-mask').forEach((m) => m.classList.remove('open'));
+    }
+
+    /* Export / Import */
+    function exportCSV() {
+      const head = ['日期', '类型', '分类', '金额(CNY)', '备注'];
+      const rows = state.transactions.map((t) => [
+        t.date,
+        (TYPE_META[t.type] || {}).label || t.type,
+        t.category,
+        t.amount,
+        (t.note || '').replace(/,/g, '，')
+      ]);
+      const csv = '\uFEFF' + [head, ...rows].map((r) => r.join(',')).join('\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `财商账本流水_${todayStr()}.csv`);
+    }
+
+    function exportJSON() {
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `财商账本备份_${todayStr()}.json`);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.transactions) || !Array.isArray(data.accounts)) throw new Error('格式不对');
+          state = data;
+          persistState(true);
+          toast('备份导入成功');
+        } catch (err) {
+          toast('导入失败：JSON 格式无效');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    /* Supabase Cloud Sync (Lazy Loaded Only When Configured) */
+    function loadSupabaseSDK() {
+      return new Promise((resolve, reject) => {
+        if (window.supabase) return resolve(window.supabase);
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+        s.onload = () => resolve(window.supabase);
+        s.onerror = () => reject(new Error('无法加载 Supabase SDK，请检查网络'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function setSyncUI(online, text) {
+      document.getElementById('syncDot').className = 'sync-dot' + (online ? ' online' : '');
+      document.getElementById('syncStatusText').textContent = text;
+      const badge = document.getElementById('cloudBadge');
+      badge.textContent = online ? '已实时同步' : '未连接';
+      badge.className = 'badge ' + (online ? 'badge-green' : 'badge-amber');
+    }
+
+    async function connectCloud() {
+      const url = document.getElementById('sbUrl').value.trim() || DEFAULT_SB_URL;
+      const key = document.getElementById('sbKey').value.trim() || DEFAULT_SB_KEY;
+      const email = document.getElementById('sbEmail').value.trim();
+      const pass = document.getElementById('sbPass').value;
+      if (!email || !pass) { toast('请填写邮箱和密码'); return; }
+      if (pass.length < 6) { toast('密码至少需要 6 位'); return; }
+      try {
+        setSyncUI(false, '连接云端中...');
+        const sdk = await loadSupabaseSDK();
+        sbClient = sdk.createClient(url, key);
+        let { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+        if (error) {
+          const signUp = await sbClient.auth.signUp({ email, password: pass });
+          if (signUp.error) throw signUp.error;
+          data = signUp.data;
+        }
+        sbUser = data.user;
+        if (!sbUser) { toast('请先去邮箱点一下验证链接后再登录'); setSyncUI(false, '待验证邮箱'); return; }
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key, email }));
+        await syncNow();
+        toast('云同步已开启');
+      } catch (err) {
+        setSyncUI(false, '连接失败');
+        toast('同步失败：' + (err.message || err));
+      }
+    }
+
+    async function pullOrMergeCloud() {
+      if (!sbClient || !sbUser) return;
+      const { data, error } = await sbClient
+        .from('finance_state')
+        .select('payload, updated_at')
+        .eq('user_id', sbUser.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (data && data.payload && Array.isArray(data.payload.transactions)) {
+        const cloudTime = new Date(data.updated_at || 0).getTime();
+        const localTime = new Date(state.updated_at || 0).getTime();
+        if (cloudTime > localTime || (state.transactions.length === 0 && data.payload.transactions.length > 0)) {
+          state = data.payload;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        } else {
+          await pushToCloud();
+        }
+      } else {
+        await pushToCloud();
+      }
+      setSyncUI(true, '云端已同步');
+    }
+
+    async function pushToCloud() {
+      if (!sbClient || !sbUser) return;
+      const { error } = await sbClient.from('finance_state').upsert({
+        user_id: sbUser.id,
+        payload: state,
+        updated_at: state.updated_at
+      });
+      if (error) throw error;
+      setSyncUI(true, '云端已同步');
+    }
+
+    async function syncNow() {
+      if (!sbClient || !sbUser) { toast('请先配置并登录云同步'); return; }
+      try {
+        setSyncUI(true, '同步中...');
+        await pullOrMergeCloud();
+        toast('同步完成');
+      } catch (err) {
+        setSyncUI(false, '同步异常');
+        toast('同步失败：' + (err.message || err));
+      }
+    }
+
+    async function disconnectCloud() {
+      if (sbClient) await sbClient.auth.signOut().catch(() => {});
+      sbClient = null;
+      sbUser = null;
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      setSyncUI(false, '本地模式（点击配置云同步）');
+      toast('已切换回本地模式');
+    }
+
+    async function autoReconnectCloud() {
+      document.getElementById('sbUrl').value = DEFAULT_SB_URL;
+      document.getElementById('sbKey').value = DEFAULT_SB_KEY;
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        const url = cfg.url || DEFAULT_SB_URL;
+        const key = cfg.key || DEFAULT_SB_KEY;
+        document.getElementById('sbUrl').value = url;
+        document.getElementById('sbKey').value = key;
+        document.getElementById('sbEmail').value = cfg.email || '';
+        const sdk = await loadSupabaseSDK();
+        sbClient = sdk.createClient(url, key);
+        const { data } = await sbClient.auth.getUser();
+        if (data && data.user) {
+          sbUser = data.user;
+          await pullOrMergeCloud();
+        }
+      } catch (e) {}
+    }
+
+    function renderAll() {
+      renderLogPage();
+      renderCashflowPage();
+      renderBalancePage();
+      renderIQPage();
+    }
+
+    /* Init */
+    document.getElementById('txDate').value = todayStr();
+    renderCategoryChips();
+    renderAll();
+    autoReconnectCloud();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
