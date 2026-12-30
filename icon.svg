@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0f7ee"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34d399"/>
-      <stop offset="100%" stop-color="#10b981"/>
+    <linearGradient id="coin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M112 344 L208 248 L276 300 L400 164" fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="328,164 400,164 400,236" fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="112" cy="344" r="18" fill="#34d399"/>
-  <circle cx="208" cy="248" r="18" fill="#34d399"/>
-  <circle cx="276" cy="300" r="18" fill="#34d399"/>
+  <circle cx="360" cy="140" r="110" fill="#fbbf24" fill-opacity="0.18"/>
+  <path d="M88 376 L192 296 L272 328 L408 156" fill="none" stroke="#059669" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="340,156 408,156 408,224" fill="none" stroke="#f59e0b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="130" cy="130" r="62" fill="url(#coin)"/>
+  <path d="M104 100 L130 130 L156 100 M130 128 L130 164 M106 136 L154 136 M106 152 L154 152" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
