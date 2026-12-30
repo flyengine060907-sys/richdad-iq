@@ -501,9 +501,9 @@
             <p>Rich Dad 5 IQ · CNY</p>
           </div>
         </div>
-        <button class="sync-pill" onclick="switchTab('iq')">
+        <button class="sync-pill" onclick="syncNow()">
           <span id="syncDot" class="sync-dot"></span>
-          <span id="syncStatusText">本地模式（点击配置云同步）</span>
+          <span id="syncStatusText">点击刷新同步</span>
         </button>
       </div>
 
@@ -702,27 +702,14 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">手机 + 电脑云端实时同步</span>
-            <span id="cloudBadge" class="badge badge-amber">未登录</span>
+            <span class="card-title">手机 + 电脑自动云同步</span>
+            <span id="cloudBadge" class="badge badge-amber">同步中</span>
           </div>
           <p class="card-sub" style="margin-bottom:12px;">
-            云端数据库已自动配好。输入你自己设定的邮箱和密码点「登录 / 注册并同步」即可开启手机与电脑双向实时同步（首次输入会自动为你创建账号，数据仅本人可见）。
+            已免登录直连你的专属云端数据库。打开网页自动拉取最新数据，每次记账或改余额自动保存并同步到手机和电脑。
           </p>
-          <div class="grid-2">
-            <div class="field">
-              <label>你的同步邮箱（如 123456@qq.com）</label>
-              <input id="sbEmail" class="input" type="email" placeholder="例如：123456@qq.com" />
-            </div>
-            <div class="field">
-              <label>你的同步密码（至少 6 位）</label>
-              <input id="sbPass" class="input" type="password" placeholder="例如：123456" />
-            </div>
-          </div>
-          <p class="card-sub" style="margin-bottom:10px;">云端节点已锁定：richdad-iq（无需手动填任何密钥）</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
-            <button class="btn btn-ghost" style="border-color:var(--green);color:var(--green);" onclick="connectCloud()">登录 / 注册并同步</button>
-            <button class="btn btn-ghost" onclick="syncNow()">立即手动同步</button>
-            <button class="btn btn-ghost" onclick="disconnectCloud()">退出登录</button>
+            <button class="btn btn-primary" style="width:auto;padding:9px 18px;" onclick="syncNow()">立即刷新同步</button>
           </div>
         </div>
 
@@ -827,9 +814,9 @@
 
   <script>
     const STORAGE_KEY = 'richdad_iq_state_v1';
-    const CLOUD_CFG_KEY = 'richdad_iq_cloud_cfg_v1';
     const DEFAULT_SB_URL = 'https://iwilqoznqoixqkbdxxwu.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable_PegtSUEdyrJ2vmclL2NEMg_jWChPGdb';
+    const SYNC_KEY = 'jax_8f4c9a2e1b7d';
 
     const TYPE_META = {
       expense: { label: '日常支出', badge: 'badge-red', sign: -1, cats: ['餐饮', '日用购物', '房租水电', '交通出行', '学习提升', '娱乐社交', '医疗其他'] },
@@ -931,8 +918,6 @@
     let currentType = 'expense';
     let currentCat = TYPE_META.expense.cats[0];
     let viewMonth = ymStr();
-    let sbClient = null;
-    let sbUser = null;
 
     function loadLocalState() {
       try {
@@ -949,8 +934,8 @@
       state.updated_at = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
-      if (pushCloud && sbClient && sbUser) {
-        pushToCloud().catch(() => {});
+      if (pushCloud) {
+        pushToCloud().catch(() => setSyncUI(false, '离线本地已存'));
       }
     }
 
@@ -1455,71 +1440,41 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
-    /* Supabase Cloud Sync (Lazy Loaded Only When Configured) */
-    function loadSupabaseSDK() {
-      return new Promise((resolve, reject) => {
-        if (window.supabase) return resolve(window.supabase);
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-        s.onload = () => resolve(window.supabase);
-        s.onerror = () => reject(new Error('无法加载 Supabase SDK，请检查网络'));
-        document.head.appendChild(s);
-      });
+    /* Direct Zero-Login Cloud Sync via Native Fetch (No CDN, No Email, No Password) */
+    function sbHeaders(extra = {}) {
+      return Object.assign({
+        'apikey': DEFAULT_SB_KEY,
+        'Content-Type': 'application/json'
+      }, extra);
     }
 
     function setSyncUI(online, text) {
       document.getElementById('syncDot').className = 'sync-dot' + (online ? ' online' : '');
       document.getElementById('syncStatusText').textContent = text;
       const badge = document.getElementById('cloudBadge');
-      badge.textContent = online ? '已实时同步' : '未连接';
-      badge.className = 'badge ' + (online ? 'badge-green' : 'badge-amber');
-    }
-
-    async function connectCloud() {
-      const url = DEFAULT_SB_URL;
-      const key = DEFAULT_SB_KEY;
-      const email = document.getElementById('sbEmail').value.trim();
-      const pass = document.getElementById('sbPass').value;
-      if (!email || !pass) { toast('请填写邮箱和密码'); return; }
-      if (!email.includes('@')) { toast('邮箱需包含 @，例如 123456@qq.com'); return; }
-      if (pass.length < 6) { toast('密码至少需要 6 位'); return; }
-      try {
-        setSyncUI(false, '连接云端中...');
-        const sdk = await loadSupabaseSDK();
-        sbClient = sdk.createClient(url, key);
-        let { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
-        if (error) {
-          const signUp = await sbClient.auth.signUp({ email, password: pass });
-          if (signUp.error) throw signUp.error;
-          data = signUp.data;
-        }
-        sbUser = data.user;
-        if (!sbUser) { toast('请先去邮箱点一下验证链接后再登录'); setSyncUI(false, '待验证邮箱'); return; }
-        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key, email }));
-        await syncNow();
-        toast('云同步已开启');
-      } catch (err) {
-        setSyncUI(false, '连接失败');
-        toast('同步失败：' + (err.message || err));
+      if (badge) {
+        badge.textContent = online ? '已实时同步' : text;
+        badge.className = 'badge ' + (online ? 'badge-green' : 'badge-amber');
       }
     }
 
     async function pullOrMergeCloud() {
-      if (!sbClient || !sbUser) return;
-      const { data, error } = await sbClient
-        .from('finance_state')
-        .select('payload, updated_at')
-        .eq('user_id', sbUser.id)
-        .maybeSingle();
-      if (error) throw error;
+      const res = await fetch(`${DEFAULT_SB_URL}/rest/v1/jax_finance?sync_key=eq.${SYNC_KEY}&select=payload,updated_at`, {
+        method: 'GET',
+        headers: sbHeaders()
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      const data = rows && rows[0];
       if (data && data.payload && Array.isArray(data.payload.transactions)) {
         const cloudTime = new Date(data.updated_at || 0).getTime();
         const localTime = new Date(state.updated_at || 0).getTime();
-        if (cloudTime > localTime || (state.transactions.length === 0 && data.payload.transactions.length > 0)) {
+        const localEmpty = state.transactions.length === 0 && data.payload.transactions.length > 0;
+        if (cloudTime > localTime || localEmpty) {
           state = data.payload;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
-        } else {
+        } else if (localTime > cloudTime) {
           await pushToCloud();
         }
       } else {
@@ -1529,51 +1484,35 @@
     }
 
     async function pushToCloud() {
-      if (!sbClient || !sbUser) return;
-      const { error } = await sbClient.from('finance_state').upsert({
-        user_id: sbUser.id,
-        payload: state,
-        updated_at: state.updated_at
+      const res = await fetch(`${DEFAULT_SB_URL}/rest/v1/jax_finance`, {
+        method: 'POST',
+        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({
+          sync_key: SYNC_KEY,
+          payload: state,
+          updated_at: state.updated_at
+        })
       });
-      if (error) throw error;
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       setSyncUI(true, '云端已同步');
     }
 
-    async function syncNow() {
-      if (!sbClient || !sbUser) { toast('请先配置并登录云同步'); return; }
+    async function syncNow(silent = false) {
       try {
-        setSyncUI(true, '同步中...');
+        setSyncUI(false, '同步中...');
         await pullOrMergeCloud();
-        toast('同步完成');
+        if (!silent) toast('同步成功');
       } catch (err) {
-        setSyncUI(false, '同步异常');
-        toast('同步失败：' + (err.message || err));
+        setSyncUI(false, '点击重试同步');
+        if (!silent) toast('同步失败：' + (err.message || err));
       }
     }
 
-    async function disconnectCloud() {
-      if (sbClient) await sbClient.auth.signOut().catch(() => {});
-      sbClient = null;
-      sbUser = null;
-      localStorage.removeItem(CLOUD_CFG_KEY);
-      setSyncUI(false, '本地模式（点击配置云同步）');
-      toast('已切换回本地模式');
-    }
-
-    async function autoReconnectCloud() {
-      try {
-        const raw = localStorage.getItem(CLOUD_CFG_KEY);
-        if (!raw) return;
-        const cfg = JSON.parse(raw);
-        if (cfg.email) document.getElementById('sbEmail').value = cfg.email;
-        const sdk = await loadSupabaseSDK();
-        sbClient = sdk.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
-        const { data } = await sbClient.auth.getUser();
-        if (data && data.user) {
-          sbUser = data.user;
-          await pullOrMergeCloud();
-        }
-      } catch (e) {}
+    function autoReconnectCloud() {
+      syncNow(true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncNow(true);
+      });
     }
 
     function renderAll() {
