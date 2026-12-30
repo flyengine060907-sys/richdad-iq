@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="财商账本" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <title>个人财商账本 · Rich Dad IQ</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --card: #162033;
-      --card-hover: #1d2a42;
-      --border: #24324a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --red: #f43f5e;
-      --red-soft: rgba(244, 63, 94, 0.14);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --purple: #a855f7;
-      --purple-soft: rgba(168, 85, 247, 0.14);
+      --bg: #f8fafc;
+      --surface: #f1f5f9;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.11);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.10);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.10);
       --radius: 14px;
       --nav-h: 64px;
     }
@@ -81,7 +81,7 @@
       place-items: center;
       font-weight: 800;
       font-size: 16px;
-      color: #06281e;
+      color: #ffffff;
     }
     .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
     .brand p { font-size: 11px; color: var(--muted); }
@@ -111,7 +111,7 @@
       left: 0; right: 0; bottom: 0;
       height: calc(var(--nav-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(17, 24, 39, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
@@ -142,7 +142,7 @@
         display: flex;
         flex-direction: column;
         width: 220px;
-        background: var(--surface);
+        background: #ffffff;
         border-right: 1px solid var(--border);
         padding: 20px 14px;
         position: sticky;
@@ -185,6 +185,7 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .card-head {
       display: flex;
@@ -208,7 +209,7 @@
     .progress-bar {
       width: 100%;
       height: 7px;
-      background: #0b1120;
+      background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 8px;
@@ -324,7 +325,7 @@
       transition: opacity 0.15s;
     }
     .btn:active { opacity: 0.8; }
-    .btn-primary { background: var(--green); color: #052e16; width: 100%; }
+    .btn-primary { background: var(--green); color: #ffffff; width: 100%; }
     .btn-ghost {
       background: var(--surface);
       color: var(--text);
@@ -349,8 +350,8 @@
       justify-content: space-between;
       padding: 10px 12px;
       border-radius: 11px;
-      background: var(--surface);
-      border: 1px solid rgba(36, 50, 74, 0.7);
+      background: #f8fafc;
+      border: 1px solid var(--border);
       gap: 10px;
     }
     .tx-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -414,7 +415,7 @@
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(15, 23, 42, 0.42);
       display: none;
       align-items: center;
       justify-content: center;
@@ -443,8 +444,8 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: #10b981;
-      color: #052e16;
+      background: #059669;
+      color: #ffffff;
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 13px;
@@ -508,14 +509,13 @@
       <!-- TAB 1: 快速记账 -->
       <section id="page-log" class="page active">
         <div class="grid-2" style="margin-bottom:14px;">
-          <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="openBudgetModal()">
-            <div class="card-head" style="margin-bottom:4px;">
-              <span class="kpi-label" style="margin:0;">本月剩余可花预算</span>
-              <span class="card-sub">点击设置</span>
+          <div class="card" style="margin-bottom:0;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;" onclick="openWeeklyModal()">
+            <div class="card-head" style="margin-bottom:6px;">
+              <span class="kpi-label" style="margin:0;font-weight:700;color:var(--text);">本周自填备忘</span>
+              <span id="weeklyWeekTag" class="card-sub">点击编辑</span>
             </div>
-            <div id="kpiBudgetLeft" class="kpi-val">¥0</div>
-            <div id="kpiBudgetSub" class="kpi-sub">预算 ¥0 · 已花 ¥0</div>
-            <div class="progress-bar"><div id="barBudget" class="progress-fill" style="width:0%"></div></div>
+            <div id="weeklyNotePreview" style="font-size:13px;color:var(--text);white-space:pre-wrap;line-height:1.55;min-height:42px;">点这里自己写下本周的预算、计划或提醒...</div>
+            <div class="kpi-sub" style="margin-top:8px;">每周自己手写 · 自动保存同步</div>
           </div>
 
           <div class="card" style="margin-bottom:0;cursor:pointer;" onclick="openBudgetModal()">
@@ -524,7 +524,7 @@
               <span id="kpiPaySelfPct" class="badge badge-green">0%</span>
             </div>
             <div id="kpiPaySelfVal" class="kpi-val text-green">¥0</div>
-            <div id="kpiPaySelfSub" class="kpi-sub">本月目标 ¥0</div>
+            <div id="kpiPaySelfSub" class="kpi-sub">本月目标 ¥0（点击设置）</div>
             <div class="progress-bar"><div id="barPaySelf" class="progress-fill" style="width:0%"></div></div>
           </div>
         </div>
@@ -766,14 +766,25 @@
     </button>
   </nav>
 
-  <!-- Modal: 月度预算与先付给自己目标 -->
+  <!-- Modal: 本周自填备忘 -->
+  <div id="weeklyModal" class="modal-mask" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3>本周自填备忘（<span id="wmWeek"></span>）</h3>
+      <div class="field">
+        <label>自己写下本周的开销计划、目标或提醒（支持多行）</label>
+        <textarea id="wmText" rows="5" placeholder="例如：&#10;- 本周餐饮控制在 400 元以内&#10;- 周五定投转入 500 元&#10;- 记一笔交房租"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModals()">取消</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="saveWeeklyModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 先付给自己目标 -->
   <div id="budgetModal" class="modal-mask" onclick="if(event.target===this)closeModals()">
     <div class="modal">
-      <h3>设置本月预算与目标（<span id="bmMonth"></span>）</h3>
-      <div class="field">
-        <label>本月日常支出预算上限（¥）</label>
-        <input id="bmExpenseBudget" class="input" type="number" step="100" placeholder="例如：3000" />
-      </div>
+      <h3>设置本月「先付给自己」目标（<span id="bmMonth"></span>）</h3>
       <div class="field">
         <label>财商 3 · 本月「先付给自己」目标（¥）</label>
         <input id="bmPaySelfTarget" class="input" type="number" step="100" placeholder="例如：1500" />
@@ -850,6 +861,14 @@
     function ymStr(d = new Date()) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
+    function weekKeyStr(d = new Date()) {
+      const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
 
     function defaultState() {
       return {
@@ -860,7 +879,8 @@
           { id: 'acc_inv', name: '证券 / 基金生息账户', side: 'asset', sub_type: 'investment', balance: 0, updated_at: todayStr() },
           { id: 'acc_debt', name: '信用卡 / 短期消费待还', side: 'liability', sub_type: 'bad_debt', balance: 0, updated_at: todayStr() }
         ],
-        monthly_plans: {}
+        monthly_plans: {},
+        weekly_notes: {}
       };
     }
 
@@ -1033,21 +1053,25 @@
 
     function renderLogPage() {
       const ym = ymStr();
+      const wk = weekKeyStr();
       const s = calcMonthStats(ym);
       const p = getPlan(ym);
-      const budgetLeft = (p.expense_budget || 0) - s.exp;
-      const budgetPct = p.expense_budget > 0 ? Math.min(100, Math.round((s.exp / p.expense_budget) * 100)) : 0;
-      document.getElementById('kpiBudgetLeft').textContent = fmt(budgetLeft);
-      document.getElementById('kpiBudgetLeft').className = 'kpi-val ' + (budgetLeft < 0 ? 'text-red' : 'text-text');
-      document.getElementById('kpiBudgetSub').textContent = `预算 ${fmt(p.expense_budget)} · 已花 ${fmt(s.exp)}`;
-      const barB = document.getElementById('barBudget');
-      barB.style.width = budgetPct + '%';
-      barB.style.background = budgetPct > 90 ? 'var(--red)' : budgetPct > 70 ? 'var(--amber)' : 'var(--blue)';
+      if (!state.weekly_notes) state.weekly_notes = {};
+      const wkText = (state.weekly_notes[wk] || '').trim();
+      document.getElementById('weeklyWeekTag').textContent = `${wk} · 点击编辑`;
+      const prevEl = document.getElementById('weeklyNotePreview');
+      if (wkText) {
+        prevEl.textContent = wkText;
+        prevEl.style.color = 'var(--text)';
+      } else {
+        prevEl.textContent = '点这里自己写下本周的安排、手写预算或提醒...';
+        prevEl.style.color = 'var(--muted)';
+      }
 
       const psPct = p.pay_self_target > 0 ? Math.min(100, Math.round((s.paySelf / p.pay_self_target) * 100)) : 0;
       document.getElementById('kpiPaySelfVal').textContent = fmt(s.paySelf);
       document.getElementById('kpiPaySelfPct').textContent = psPct + '%';
-      document.getElementById('kpiPaySelfSub').textContent = `本月目标 ${fmt(p.pay_self_target)}`;
+      document.getElementById('kpiPaySelfSub').textContent = `本月目标 ${fmt(p.pay_self_target)}（点击设置）`;
       document.getElementById('barPaySelf').style.width = psPct + '%';
 
       const recent = state.transactions.slice(0, 15);
@@ -1206,16 +1230,16 @@
       const circles = pts.map(([m, v], i) => {
         const x = xOf(i), y = yOf(v.net_worth_snapshot);
         return `
-          <circle cx="${x}" cy="${y}" r="4.5" fill="#10b981"/>
-          <text x="${x}" y="${y - 10}" fill="#f1f5f9" font-size="11" text-anchor="middle">${fmt(v.net_worth_snapshot)}</text>
-          <text x="${x}" y="${H - 8}" fill="#94a3b8" font-size="11" text-anchor="middle">${m.slice(2)}</text>`;
+          <circle cx="${x}" cy="${y}" r="4.5" fill="#059669"/>
+          <text x="${x}" y="${y - 10}" fill="#0f172a" font-size="11" font-weight="600" text-anchor="middle">${fmt(v.net_worth_snapshot)}</text>
+          <text x="${x}" y="${H - 8}" fill="#64748b" font-size="11" text-anchor="middle">${m.slice(2)}</text>`;
       }).join('');
 
       box.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:600px;height:auto;display:block;margin:0 auto;">
-          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#24324a" stroke-dasharray="3 3"/>
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#24324a"/>
-          ${pts.length > 1 ? `<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${poly}"/>` : ''}
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cbd5e1"/>
+          ${pts.length > 1 ? `<polyline fill="none" stroke="#059669" stroke-width="2.5" points="${poly}"/>` : ''}
           ${circles}
         </svg>`;
     }
@@ -1228,11 +1252,27 @@
     }
 
     /* Modals */
+    function openWeeklyModal() {
+      const wk = weekKeyStr();
+      if (!state.weekly_notes) state.weekly_notes = {};
+      document.getElementById('wmWeek').textContent = wk;
+      document.getElementById('wmText').value = state.weekly_notes[wk] || '';
+      document.getElementById('weeklyModal').classList.add('open');
+    }
+
+    function saveWeeklyModal() {
+      const wk = weekKeyStr();
+      if (!state.weekly_notes) state.weekly_notes = {};
+      state.weekly_notes[wk] = document.getElementById('wmText').value.trim();
+      closeModals();
+      persistState(true);
+      toast('本周备忘已保存');
+    }
+
     function openBudgetModal() {
       const ym = ymStr();
       const p = getPlan(ym);
       document.getElementById('bmMonth').textContent = ym;
-      document.getElementById('bmExpenseBudget').value = p.expense_budget || '';
       document.getElementById('bmPaySelfTarget').value = p.pay_self_target || '';
       document.getElementById('budgetModal').classList.add('open');
     }
@@ -1240,11 +1280,10 @@
     function saveBudgetModal() {
       const ym = ymStr();
       const p = getPlan(ym);
-      p.expense_budget = Math.max(0, parseFloat(document.getElementById('bmExpenseBudget').value) || 0);
       p.pay_self_target = Math.max(0, parseFloat(document.getElementById('bmPaySelfTarget').value) || 0);
       closeModals();
       persistState(true);
-      toast('预算目标已更新');
+      toast('目标已更新');
     }
 
     function updateSubTypeOptions(selected) {

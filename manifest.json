@@ -4,8 +4,8 @@
   "description": "基于《富爸爸》五大财商的个人收支、现金流与资产负债管理系统",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#f8fafc",
+  "theme_color": "#ffffff",
   "orientation": "portrait-primary",
   "icons": [
     {
