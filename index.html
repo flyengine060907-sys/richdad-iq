@@ -546,7 +546,7 @@
 
           <div class="amount-row">
             <span class="amount-prefix">¥</span>
-            <input id="txAmount" class="amount-input" type="number" inputmode="decimal" step="0.01" placeholder="0.00" />
+            <input id="txAmount" class="amount-input" type="number" inputmode="decimal" step="0.01" placeholder="0.00" oninput="updateVatPreview()" />
           </div>
 
           <div id="categoryChips" class="chip-row"></div>
@@ -554,6 +554,14 @@
           <div class="form-row">
             <input id="txNote" class="input" type="text" placeholder="备注（选填，例如：午饭 / 沪深300定投）" />
             <input id="txDate" class="input" type="date" />
+          </div>
+
+          <div id="vatSplitRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:12px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);">
+              <input id="txAutoVat" type="checkbox" checked onchange="updateVatPreview()" />
+              <span>自动拆出江苏/大陆估算税费</span>
+            </label>
+            <span id="vatPreviewText" style="color:var(--amber);font-weight:600;">餐饮 6%</span>
           </div>
 
           <button class="btn btn-primary" onclick="addTransaction()">保存记录</button>
@@ -836,12 +844,58 @@
     const DEFAULT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml3aWxxb3pucW9peHFrYmR4eHd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MjkxMDMsImV4cCI6MjExNDIwNTEwM30.sqQmkgFXx78kjIf0lWWdFJUviqPZKo0YiccvyHxtP9o';
 
     const TYPE_META = {
-      expense: { label: '日常支出', badge: 'badge-red', sign: -1, cats: ['餐饮', '房租水电', '交通出行', '日用购物', '学习提升', '娱乐社交', '医疗其他'] },
+      expense: { label: '日常支出', badge: 'badge-red', sign: -1, cats: ['餐饮', '日用购物', '房租水电', '交通出行', '学习提升', '娱乐社交', '医疗其他'] },
       pay_self: { label: '先付给自己', badge: 'badge-green', sign: 0, cats: ['指数定投', '股票/证券', '应急储蓄', '黄金/固收', '专项备考基金'] },
       income_active: { label: '主动收入', badge: 'badge-blue', sign: 1, cats: ['工资/生活费', '兼职副业', '奖金补贴', '其他主动收入'] },
       income_passive: { label: '被动收入', badge: 'badge-purple', sign: 1, cats: ['股息分红', '投资收益', '利息收益', '租金/版权'] },
       tax: { label: '税费/成本', badge: 'badge-amber', sign: -1, cats: ['个税/社保', '交易手续费', '贷款/分期利息', '汇率/服务费'] }
     };
+
+    // 中国大陆（江苏适用）常见消费隐含增值税估算税率（含税价倒算：税额 = 含税价 - 含税价/(1+税率)）
+    const VAT_RATES = {
+      '餐饮': 0.06,      // 餐饮/生活服务 6%
+      '日用购物': 0.13,  // 超市日用品/商品零售 13%
+      '房租水电': 0.09,  // 水电燃气/物业居住综合 9%
+      '交通出行': 0.09,  // 交通运输服务 9%
+      '学习提升': 0.06,  // 教育培训/图书综合 6%
+      '娱乐社交': 0.06,  // 文娱生活服务 6%
+      '医疗其他': 0.03   // 药店/其他综合 3%
+    };
+
+    function calcVatSplit(amount, category) {
+      const rate = VAT_RATES[category] || 0;
+      if (!rate || amount <= 0) return { net: amount, tax: 0, rate: 0 };
+      const tax = Math.round((amount - amount / (1 + rate)) * 100) / 100;
+      const net = Math.round((amount - tax) * 100) / 100;
+      return { net, tax, rate };
+    }
+
+    function updateVatPreview() {
+      const row = document.getElementById('vatSplitRow');
+      if (!row) return;
+      if (currentType !== 'expense') {
+        row.style.display = 'none';
+        return;
+      }
+      row.style.display = 'flex';
+      const checked = document.getElementById('txAutoVat').checked;
+      const amt = parseFloat(document.getElementById('txAmount').value) || 0;
+      const rate = VAT_RATES[currentCat] || 0;
+      const pct = Math.round(rate * 100);
+      const el = document.getElementById('vatPreviewText');
+      if (!checked) {
+        el.textContent = '已关闭拆税';
+        el.style.color = 'var(--muted)';
+        return;
+      }
+      el.style.color = 'var(--amber)';
+      if (amt > 0) {
+        const sp = calcVatSplit(amt, currentCat);
+        el.textContent = `净 ${fmt(sp.net)} + 税 ${fmt(sp.tax)} (${pct}%)`;
+      } else {
+        el.textContent = `${currentCat} 约 ${pct}%`;
+      }
+    }
 
     const SUBTYPE_META = {
       asset: [
@@ -940,6 +994,7 @@
         btn.className = 'pill' + (btn.dataset.type === type ? ' active-' + type : '');
       });
       renderCategoryChips();
+      updateVatPreview();
     }
 
     function renderCategoryChips() {
@@ -952,6 +1007,7 @@
     function selectCat(c) {
       currentCat = c;
       renderCategoryChips();
+      updateVatPreview();
     }
 
     function addTransaction() {
@@ -959,19 +1015,30 @@
       if (!amt || amt <= 0) { toast('请输入大于 0 的金额'); return; }
       const date = document.getElementById('txDate').value || todayStr();
       const note = document.getElementById('txNote').value.trim();
-      state.transactions.unshift({
+      const roundedAmt = Math.round(amt * 100) / 100;
+      const item = {
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         date,
         type: currentType,
         category: currentCat,
-        amount: Math.round(amt * 100) / 100,
+        amount: roundedAmt,
         note
-      });
+      };
+      if (currentType === 'expense' && document.getElementById('txAutoVat') && document.getElementById('txAutoVat').checked) {
+        const sp = calcVatSplit(roundedAmt, currentCat);
+        if (sp.tax > 0) {
+          item.net_amount = sp.net;
+          item.tax_est = sp.tax;
+          item.tax_rate = sp.rate;
+        }
+      }
+      state.transactions.unshift(item);
       state.transactions.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
       document.getElementById('txAmount').value = '';
       document.getElementById('txNote').value = '';
+      updateVatPreview();
       persistState(true);
-      toast('已记账');
+      toast(item.tax_est ? `已记账（净 ${fmt(item.net_amount)} + 税 ${fmt(item.tax_est)}）` : '已记账');
     }
 
     function deleteTransaction(id) {
@@ -989,24 +1056,34 @@
 
     function calcMonthStats(ym) {
       const txs = state.transactions.filter((t) => t.date.startsWith(ym));
-      let incActive = 0, incPassive = 0, exp = 0, tax = 0, paySelf = 0;
+      let incActive = 0, incPassive = 0, exp = 0, taxDirect = 0, taxImplicit = 0, paySelf = 0;
       const expByCat = {};
       for (const t of txs) {
         const a = Number(t.amount || 0);
         if (t.type === 'income_active') incActive += a;
         else if (t.type === 'income_passive') incPassive += a;
-        else if (t.type === 'expense') { exp += a; expByCat[t.category] = (expByCat[t.category] || 0) + a; }
-        else if (t.type === 'tax') tax += a;
+        else if (t.type === 'expense') {
+          const tEst = Number(t.tax_est || 0);
+          const netA = tEst > 0 ? Number(t.net_amount ?? (a - tEst)) : a;
+          exp += netA;
+          taxImplicit += tEst;
+          expByCat[t.category] = (expByCat[t.category] || 0) + netA;
+        }
+        else if (t.type === 'tax') taxDirect += a;
         else if (t.type === 'pay_self') paySelf += a;
       }
+      const tax = Math.round((taxDirect + taxImplicit) * 100) / 100;
+      exp = Math.round(exp * 100) / 100;
+      taxImplicit = Math.round(taxImplicit * 100) / 100;
+      taxDirect = Math.round(taxDirect * 100) / 100;
       const totalInc = incActive + incPassive;
-      const totalOut = exp + tax;
-      const netCashflow = totalInc - totalOut;
+      const totalOut = Math.round((exp + tax) * 100) / 100;
+      const netCashflow = Math.round((totalInc - totalOut) * 100) / 100;
       const saveRate = totalInc > 0 ? Math.round(((netCashflow) / totalInc) * 100) : 0;
       const passiveShare = totalInc > 0 ? Math.round((incPassive / totalInc) * 100) : 0;
-      const taxShare = totalInc > 0 ? Math.round((tax / totalInc) * 100) : 0;
+      const taxShare = totalInc > 0 ? Math.round((tax / totalInc) * 100) : (totalOut > 0 ? Math.round((tax / totalOut) * 100) : 0);
       const passiveCover = totalOut > 0 ? Math.round((incPassive / totalOut) * 100) : 0;
-      return { txs, incActive, incPassive, totalInc, exp, tax, totalOut, paySelf, netCashflow, saveRate, passiveShare, taxShare, passiveCover, expByCat };
+      return { txs, incActive, incPassive, totalInc, exp, tax, taxDirect, taxImplicit, totalOut, paySelf, netCashflow, saveRate, passiveShare, taxShare, passiveCover, expByCat };
     }
 
     function calcBalanceStats() {
@@ -1032,6 +1109,13 @@
       const m = TYPE_META[t.type] || TYPE_META.expense;
       const color = t.type === 'expense' ? 'text-red' : t.type === 'tax' ? 'text-amber' : t.type === 'pay_self' ? 'text-green' : t.type === 'income_passive' ? 'text-purple' : 'text-blue';
       const prefix = (t.type === 'expense' || t.type === 'tax') ? '-' : (t.type === 'pay_self' ? '→ ' : '+');
+      const hasSplit = t.type === 'expense' && Number(t.tax_est || 0) > 0;
+      const amtHtml = hasSplit
+        ? `<div style="text-align:right;line-height:1.25;">
+             <div class="tx-amt ${color}">-${fmt(t.net_amount)} <span class="text-amber" style="font-size:12px;">+${fmt(t.tax_est)}税</span></div>
+             <div style="font-size:10px;color:var(--muted);">实付 ${fmt(t.amount)} · 约${Math.round((t.tax_rate || 0)*100)}%</div>
+           </div>`
+        : `<span class="tx-amt ${color}">${prefix}${fmt(t.amount)}</span>`;
       return `
         <div class="tx-item">
           <div class="tx-left">
@@ -1042,7 +1126,7 @@
             <div class="tx-meta">${t.date}${t.note ? ' · ' + escapeHtml(t.note) : ''}</div>
           </div>
           <div class="tx-right">
-            <span class="tx-amt ${color}">${prefix}${fmt(t.amount)}</span>
+            ${amtHtml}
             <button class="btn btn-danger" onclick="deleteTransaction('${t.id}')">删</button>
           </div>
         </div>`;
@@ -1112,9 +1196,11 @@
 
       document.getElementById('cfExpenseRows').innerHTML = `
         <div class="stmt-row"><span>先付给自己（储蓄/定投留存）</span><span class="text-green">${fmt(s.paySelf)}</span></div>
-        <div class="stmt-row"><span>日常消费支出</span><span class="text-red">${fmt(s.exp)}</span></div>
+        <div class="stmt-row"><span>日常消费净支出（已剥离隐含税）</span><span class="text-red">${fmt(s.exp)}</span></div>
         ${catRows}
-        <div class="stmt-row"><span>税费与摩擦成本（财商2）</span><span class="text-amber">${fmt(s.tax)}</span></div>
+        <div class="stmt-row"><span>税费与摩擦成本（财商2合计）</span><span class="text-amber">${fmt(s.tax)}</span></div>
+        <div class="stmt-row"><span style="color:var(--muted);padding-left:10px;">· 消费隐含增值税估算（江苏/大陆）</span><span class="text-amber">${fmt(s.taxImplicit)}</span></div>
+        <div class="stmt-row"><span style="color:var(--muted);padding-left:10px;">· 直接记录的税费/手续费/利息</span><span class="text-amber">${fmt(s.taxDirect)}</span></div>
         <div class="stmt-row total"><span>实际流出合计（不含先付给自己）</span><span class="text-red">${fmt(s.totalOut)}</span></div>`;
 
       document.getElementById('cfMonthTxCount').textContent = `${s.txs.length} 笔`;
@@ -1517,6 +1603,7 @@
     /* Init */
     document.getElementById('txDate').value = todayStr();
     renderCategoryChips();
+    updateVatPreview();
     renderAll();
     autoReconnectCloud();
 
