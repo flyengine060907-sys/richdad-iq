@@ -342,6 +342,13 @@
       padding: 5px 9px;
       font-weight: 600;
     }
+    .btn-detail {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      padding: 5px 9px;
+      font-weight: 600;
+    }
 
     /* List Items */
     .tx-list { display: flex; flex-direction: column; gap: 8px; }
@@ -355,10 +362,18 @@
       border: 1px solid var(--border);
       gap: 10px;
     }
+    .tx-item.clickable {
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tx-item.clickable:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
     .tx-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .tx-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tx-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .tx-amt { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .badge {
       font-size: 10px;
@@ -436,6 +451,137 @@
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+    /* Transaction Detail & Full Ledger */
+    .modal-wide {
+      max-width: 680px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .detail-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .detail-kv-list {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 12px;
+      background: #ffffff;
+    }
+    .detail-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+      font-size: 13px;
+    }
+    .detail-kv:last-child { border-bottom: none; }
+    .detail-k { color: var(--muted); flex-shrink: 0; }
+    .detail-v { color: var(--text); font-weight: 600; text-align: right; word-break: break-word; }
+    .detail-note-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 600px) {
+      .filter-grid { grid-template-columns: 1.1fr 1.1fr 1.1fr 1.5fr; }
+    }
+    .ledger-sum-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .ledger-sum-bar { grid-template-columns: repeat(4, 1fr); }
+    }
+    .ledger-sum-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .ledger-sum-lbl { font-size: 11px; color: var(--muted); }
+    .ledger-sum-val { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .ledger-scroll {
+      overflow-y: auto;
+      flex: 1;
+      min-height: 180px;
+      padding-right: 2px;
+    }
+    .day-group { margin-bottom: 12px; }
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 4px 2px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .ledger-card {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ledger-card:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .ledger-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ledger-card-note {
+      margin-top: 7px;
+      padding: 6px 9px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+    .ledger-card-tax {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--amber);
+      font-weight: 600;
+    }
 
     .page { display: none; }
     .page.active { display: block; }
@@ -569,10 +715,16 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">最近流水</span>
-            <span id="txCountLabel" class="card-sub">0 笔</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="card-title">最近流水</span>
+              <span id="txCountLabel" class="card-sub">0 笔</span>
+            </div>
+            <button class="btn btn-ghost" onclick="openAllTxModal()">查看详细流水</button>
           </div>
           <div id="recentTxList" class="tx-list"></div>
+          <div id="recentTxMoreWrap" style="margin-top:10px;display:none;">
+            <button class="btn btn-ghost" style="width:100%;padding:8px 12px;" onclick="openAllTxModal()">查看全部详细流水（筛选 / 搜索 / 完整明细）</button>
+          </div>
         </div>
       </section>
 
@@ -620,8 +772,11 @@
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">本月全部流水</span>
-            <span id="cfMonthTxCount" class="card-sub">0 笔</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="card-title">本月全部流水</span>
+              <span id="cfMonthTxCount" class="card-sub">0 笔</span>
+            </div>
+            <button class="btn btn-ghost" onclick="openAllTxModal(viewMonth)">查看详细账单</button>
           </div>
           <div id="cfMonthTxList" class="tx-list"></div>
         </div>
@@ -829,6 +984,111 @@
     </div>
   </div>
 
+  <!-- Modal: 全部详细流水账单 -->
+  <div id="allTxModal" class="modal-mask" onclick="if(event.target===this)closeAllTxModal()">
+    <div class="modal modal-wide">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;">详细流水账单</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-ghost" onclick="exportFilteredCSV()">导出当前明细</button>
+          <button class="btn btn-ghost" onclick="closeAllTxModal()">关闭</button>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <select id="fltMonth" class="input" style="padding:7px 10px;font-size:13px;" onchange="renderAllTxModal()"></select>
+        <select id="fltType" class="input" style="padding:7px 10px;font-size:13px;" onchange="onFltTypeChange()">
+          <option value="all">全部类型</option>
+          <option value="expense">日常支出</option>
+          <option value="pay_self">先付给自己</option>
+          <option value="income_active">主动收入</option>
+          <option value="income_passive">被动收入</option>
+          <option value="tax">税费/成本</option>
+        </select>
+        <select id="fltCat" class="input" style="padding:7px 10px;font-size:13px;" onchange="renderAllTxModal()">
+          <option value="all">全部分类</option>
+        </select>
+        <input id="fltKeyword" class="input" style="padding:7px 10px;font-size:13px;" type="text" placeholder="搜索备注 / 分类 / 金额..." oninput="renderAllTxModal()" />
+      </div>
+
+      <div id="allTxSummaryBar" class="ledger-sum-bar"></div>
+      <div id="allTxBody" class="ledger-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Modal: 单笔流水详情与编辑 -->
+  <div id="txDetailModal" class="modal-mask" style="z-index:120;" onclick="if(event.target===this)closeTxDetailModal()">
+    <div class="modal" style="max-width:460px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 id="tdModalTitle" style="margin:0;">流水详情</h3>
+        <button class="btn btn-ghost" onclick="closeTxDetailModal()">关闭</button>
+      </div>
+      <input type="hidden" id="tdId" />
+
+      <!-- 详情查看视图 -->
+      <div id="tdViewBox">
+        <div id="tdHero" class="detail-hero"></div>
+        <div id="tdKvList" class="detail-kv-list"></div>
+        <div style="margin-top:10px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">详细备注</div>
+          <div id="tdNoteFull" class="detail-note-box"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-danger" style="padding:10px 14px;" onclick="deleteFromTxDetail()">删除此笔</button>
+          <button class="btn btn-ghost" style="flex:1;padding:10px 14px;font-size:13px;" onclick="switchTxDetailEdit(true)">编辑修改</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="closeTxDetailModal()">确定</button>
+        </div>
+      </div>
+
+      <!-- 编辑修改视图 -->
+      <div id="tdEditBox" style="display:none;">
+        <div class="field">
+          <label>收支类型</label>
+          <select id="tdEditType" onchange="onTdEditTypeChange()">
+            <option value="expense">日常支出</option>
+            <option value="pay_self">先付给自己</option>
+            <option value="income_active">主动收入</option>
+            <option value="income_passive">被动收入</option>
+            <option value="tax">税费/成本</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>分类</label>
+          <select id="tdEditCat" onchange="updateTdEditVatHint()"></select>
+        </div>
+        <div class="field">
+          <label>金额（¥）</label>
+          <input id="tdEditAmount" class="input" type="number" inputmode="decimal" step="0.01" placeholder="0.00" oninput="updateTdEditVatHint()" />
+        </div>
+        <div class="form-row" style="margin-bottom:10px;">
+          <div>
+            <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">日期</label>
+            <input id="tdEditDate" class="input" type="date" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">时间</label>
+            <input id="tdEditTime" class="input" type="time" />
+          </div>
+        </div>
+        <div id="tdEditVatRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:12px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);">
+            <input id="tdEditAutoVat" type="checkbox" onchange="updateTdEditVatHint()" />
+            <span>自动拆出江苏/大陆估算税费</span>
+          </label>
+          <span id="tdEditVatHint" style="color:var(--amber);font-weight:600;"></span>
+        </div>
+        <div class="field">
+          <label>详细备注（支持多行完整记录）</label>
+          <textarea id="tdEditNote" rows="3" placeholder="补充具体购买内容、用途或复盘备注..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" style="flex:1;" onclick="switchTxDetailEdit(false)">返回详情</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="saveTxDetailEdit()">保存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'richdad_iq_state_v1';
     const DEFAULT_SB_URL = 'https://iwilqoznqoixqkbdxxwu.supabase.co';
@@ -1026,7 +1286,8 @@
         type: currentType,
         category: currentCat,
         amount: roundedAmt,
-        note
+        note,
+        modified_at: new Date().toISOString()
       };
       if (currentType === 'expense' && document.getElementById('txAutoVat') && document.getElementById('txAutoVat').checked) {
         const sp = calcVatSplit(roundedAmt, currentCat);
@@ -1123,7 +1384,7 @@
            </div>`
         : `<span class="tx-amt ${color}">${prefix}${fmt(t.amount)}</span>`;
       return `
-        <div class="tx-item">
+        <div class="tx-item clickable" onclick="openTxDetailModal('${t.id}')">
           <div class="tx-left">
             <div class="tx-title">
               <span>${escapeHtml(t.category)}</span>
@@ -1133,7 +1394,8 @@
           </div>
           <div class="tx-right">
             ${amtHtml}
-            <button class="btn btn-danger" onclick="deleteTransaction('${t.id}')">删</button>
+            <button class="btn btn-detail" onclick="event.stopPropagation();openTxDetailModal('${t.id}')">详情</button>
+            <button class="btn btn-danger" onclick="event.stopPropagation();deleteTransaction('${t.id}')">删</button>
           </div>
         </div>`;
     }
@@ -1166,10 +1428,14 @@
       document.getElementById('barPaySelf').style.width = psPct + '%';
 
       const recent = state.transactions.slice(0, 15);
-      document.getElementById('txCountLabel').textContent = `共 ${state.transactions.length} 笔`;
+      document.getElementById('txCountLabel').textContent = state.transactions.length > 15
+        ? `最近 15 / 共 ${state.transactions.length} 笔`
+        : `共 ${state.transactions.length} 笔`;
       document.getElementById('recentTxList').innerHTML = recent.length
         ? recent.map(renderTxRow).join('')
         : '<div class="empty">还没有记录，输入金额记下今天第一笔吧</div>';
+      const moreWrap = document.getElementById('recentTxMoreWrap');
+      if (moreWrap) moreWrap.style.display = state.transactions.length > 0 ? 'block' : 'none';
     }
 
     function shiftMonth(delta) {
@@ -1648,18 +1914,389 @@
       document.querySelectorAll('.modal-mask').forEach((m) => m.classList.remove('open'));
     }
 
+    /* Transaction Detail & Full Detailed Ledger */
+    const WEEKDAY_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    function fmtDateWithWeek(isoDate) {
+      if (!isoDate) return '-';
+      const base = fmtDateCN(isoDate);
+      const m = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return base;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${base} ${WEEKDAY_CN[d.getDay()]}`;
+    }
+
+    function iqRoleDesc(type, hasSplit) {
+      if (type === 'expense') return hasSplit ? '财商2 & 3 · 日常消费净额 + 隐含税费拆分' : '财商3 · 日常消费支出';
+      if (type === 'pay_self') return '财商3 · 先付给自己（储蓄/投资留存）';
+      if (type === 'income_active') return '财商1 · 主动工作/副业收入';
+      if (type === 'income_passive') return '财商1 & 5 · 被动/生息现金流收入';
+      if (type === 'tax') return '财商2 · 直接税费与摩擦成本';
+      return '-';
+    }
+
+    function openTxDetailModal(id) {
+      const t = state.transactions.find((x) => x.id === id);
+      if (!t) { toast('未找到该笔流水'); return; }
+      document.getElementById('tdId').value = t.id;
+      populateTxDetailView(t);
+      switchTxDetailEdit(false);
+      document.getElementById('txDetailModal').classList.add('open');
+    }
+
+    function closeTxDetailModal() {
+      document.getElementById('txDetailModal').classList.remove('open');
+    }
+
+    function populateTxDetailView(t) {
+      const m = TYPE_META[t.type] || TYPE_META.expense;
+      const color = t.type === 'expense' ? 'text-red' : t.type === 'tax' ? 'text-amber' : t.type === 'pay_self' ? 'text-green' : t.type === 'income_passive' ? 'text-purple' : 'text-blue';
+      const prefix = (t.type === 'expense' || t.type === 'tax') ? '-' : (t.type === 'pay_self' ? '→ ' : '+');
+      const hasSplit = t.type === 'expense' && Number(t.tax_est || 0) > 0;
+
+      document.getElementById('tdHero').innerHTML = `
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span class="badge ${m.badge}" style="font-size:11px;padding:3px 8px;">${m.label}</span>
+            <span style="font-size:16px;font-weight:800;">${escapeHtml(t.category)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">${fmtDateWithWeek(t.date)}${t.time ? ' · ' + escapeHtml(t.time) : ''}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;" class="${color}">${prefix}${fmt(t.amount)}</div>
+          ${hasSplit ? `<div style="font-size:11px;color:var(--amber);font-weight:600;">含估算税 ${fmt(t.tax_est)}</div>` : ''}
+        </div>`;
+
+      const rows = [
+        ['发生日期', fmtDateWithWeek(t.date)],
+        ['记录时间', t.time ? escapeHtml(t.time) : '未记录具体时分'],
+        ['收支类型', m.label],
+        ['所属分类', escapeHtml(t.category)],
+        ['财商归属', iqRoleDesc(t.type, hasSplit)]
+      ];
+      if (hasSplit) {
+        const pct = Math.round((t.tax_rate || 0) * 100);
+        rows.push(['实付含税总额', fmt(t.amount)]);
+        rows.push(['实际消费净支出', `<span class="text-red">-${fmt(t.net_amount)}</span>`]);
+        rows.push(['江苏/大陆估算增值税', `<span class="text-amber">${fmt(t.tax_est)}（约 ${pct}%）</span>`]);
+      } else if (t.type === 'expense') {
+        rows.push(['税费拆分状态', '<span style="color:var(--muted);font-weight:500;">未开启估算增值税拆分</span>']);
+      }
+      rows.push(['流水单号', `<span style="font-size:11px;color:var(--muted);font-weight:500;">${escapeHtml(t.id)}</span>`]);
+
+      document.getElementById('tdKvList').innerHTML = rows
+        .map(([k, v]) => `<div class="detail-kv"><span class="detail-k">${k}</span><span class="detail-v">${v}</span></div>`)
+        .join('');
+
+      const noteEl = document.getElementById('tdNoteFull');
+      if (t.note && t.note.trim()) {
+        noteEl.textContent = t.note;
+        noteEl.style.color = 'var(--text)';
+      } else {
+        noteEl.textContent = '（未填写备注，可点下方「编辑修改」补充）';
+        noteEl.style.color = 'var(--muted)';
+      }
+    }
+
+    function switchTxDetailEdit(isEdit) {
+      document.getElementById('tdModalTitle').textContent = isEdit ? '编辑流水明细' : '流水详情';
+      document.getElementById('tdViewBox').style.display = isEdit ? 'none' : 'block';
+      document.getElementById('tdEditBox').style.display = isEdit ? 'block' : 'none';
+      if (isEdit) {
+        const id = document.getElementById('tdId').value;
+        const t = state.transactions.find((x) => x.id === id);
+        if (!t) return;
+        document.getElementById('tdEditType').value = t.type;
+        populateTdEditCats(t.type, t.category);
+        document.getElementById('tdEditAmount').value = t.amount;
+        document.getElementById('tdEditDate').value = t.date || todayStr();
+        document.getElementById('tdEditTime').value = t.time || '';
+        document.getElementById('tdEditNote').value = t.note || '';
+        document.getElementById('tdEditAutoVat').checked = Boolean(t.type === 'expense' && Number(t.tax_est || 0) > 0);
+        updateTdEditVatHint();
+      }
+    }
+
+    function populateTdEditCats(type, selectedCat) {
+      const cats = (TYPE_META[type] || TYPE_META.expense).cats.slice();
+      if (selectedCat && !cats.includes(selectedCat)) cats.unshift(selectedCat);
+      const sel = document.getElementById('tdEditCat');
+      sel.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (selectedCat) sel.value = selectedCat;
+    }
+
+    function onTdEditTypeChange() {
+      const type = document.getElementById('tdEditType').value;
+      populateTdEditCats(type, null);
+      if (type === 'expense') document.getElementById('tdEditAutoVat').checked = true;
+      updateTdEditVatHint();
+    }
+
+    function updateTdEditVatHint() {
+      const type = document.getElementById('tdEditType').value;
+      const row = document.getElementById('tdEditVatRow');
+      if (type !== 'expense') {
+        row.style.display = 'none';
+        return;
+      }
+      row.style.display = 'flex';
+      const checked = document.getElementById('tdEditAutoVat').checked;
+      const cat = document.getElementById('tdEditCat').value;
+      const amt = parseFloat(document.getElementById('tdEditAmount').value) || 0;
+      const hint = document.getElementById('tdEditVatHint');
+      if (!checked) {
+        hint.textContent = '已关闭拆税';
+        hint.style.color = 'var(--muted)';
+        return;
+      }
+      hint.style.color = 'var(--amber)';
+      const rate = VAT_RATES[cat] || 0;
+      const pct = Math.round(rate * 100);
+      if (amt > 0 && rate > 0) {
+        const sp = calcVatSplit(amt, cat);
+        hint.textContent = `净 ${fmt(sp.net)} + 税 ${fmt(sp.tax)} (${pct}%)`;
+      } else {
+        hint.textContent = rate > 0 ? `${cat} 约 ${pct}%` : '无估算税率';
+      }
+    }
+
+    function saveTxDetailEdit() {
+      const id = document.getElementById('tdId').value;
+      const idx = state.transactions.findIndex((x) => x.id === id);
+      if (idx < 0) return;
+      const amt = parseFloat(document.getElementById('tdEditAmount').value);
+      if (!amt || amt <= 0) { toast('请输入大于 0 的金额'); return; }
+      const type = document.getElementById('tdEditType').value;
+      const category = document.getElementById('tdEditCat').value;
+      const date = document.getElementById('tdEditDate').value || todayStr();
+      const time = document.getElementById('tdEditTime').value || '';
+      const note = document.getElementById('tdEditNote').value.trim();
+      const roundedAmt = Math.round(amt * 100) / 100;
+
+      const updated = {
+        id,
+        date,
+        time,
+        type,
+        category,
+        amount: roundedAmt,
+        note,
+        modified_at: new Date().toISOString()
+      };
+      if (type === 'expense' && document.getElementById('tdEditAutoVat').checked) {
+        const sp = calcVatSplit(roundedAmt, category);
+        if (sp.tax > 0) {
+          updated.net_amount = sp.net;
+          updated.tax_est = sp.tax;
+          updated.tax_rate = sp.rate;
+        }
+      }
+      state.transactions[idx] = updated;
+      state.transactions.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+      persistState(true);
+      populateTxDetailView(updated);
+      switchTxDetailEdit(false);
+      toast('流水已更新并同步');
+    }
+
+    function deleteFromTxDetail() {
+      const id = document.getElementById('tdId').value;
+      if (!id) return;
+      closeTxDetailModal();
+      deleteTransaction(id);
+    }
+
+    function openAllTxModal(presetMonth = 'all') {
+      populateFltMonths(presetMonth);
+      document.getElementById('fltType').value = 'all';
+      populateFltCats('all');
+      document.getElementById('fltKeyword').value = '';
+      renderAllTxModal();
+      document.getElementById('allTxModal').classList.add('open');
+    }
+
+    function closeAllTxModal() {
+      document.getElementById('allTxModal').classList.remove('open');
+    }
+
+    function populateFltMonths(selectedMonth = 'all') {
+      const months = new Set([ymStr()]);
+      for (const t of state.transactions) {
+        if (t.date && t.date.length >= 7) months.add(t.date.slice(0, 7));
+      }
+      if (selectedMonth && selectedMonth !== 'all') months.add(selectedMonth);
+      const sorted = Array.from(months).sort((a, b) => b.localeCompare(a));
+      const sel = document.getElementById('fltMonth');
+      sel.innerHTML = `<option value="all">全部月份（共 ${state.transactions.length} 笔）</option>` +
+        sorted.map((m) => `<option value="${m}">${m} 月</option>`).join('');
+      sel.value = selectedMonth || 'all';
+    }
+
+    function onFltTypeChange() {
+      const tp = document.getElementById('fltType').value;
+      populateFltCats(tp);
+      renderAllTxModal();
+    }
+
+    function populateFltCats(type) {
+      const cats = new Set();
+      if (type === 'all') {
+        Object.values(TYPE_META).forEach((m) => m.cats.forEach((c) => cats.add(c)));
+        state.transactions.forEach((t) => { if (t.category) cats.add(t.category); });
+      } else if (TYPE_META[type]) {
+        TYPE_META[type].cats.forEach((c) => cats.add(c));
+        state.transactions.filter((t) => t.type === type).forEach((t) => { if (t.category) cats.add(t.category); });
+      }
+      const sel = document.getElementById('fltCat');
+      sel.innerHTML = '<option value="all">全部分类</option>' +
+        Array.from(cats).map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      sel.value = 'all';
+    }
+
+    function getFilteredTransactions() {
+      const mFlt = (document.getElementById('fltMonth') || {}).value || 'all';
+      const tFlt = (document.getElementById('fltType') || {}).value || 'all';
+      const cFlt = (document.getElementById('fltCat') || {}).value || 'all';
+      const kw = ((document.getElementById('fltKeyword') || {}).value || '').trim().toLowerCase();
+      return state.transactions.filter((t) => {
+        if (mFlt !== 'all' && !(t.date || '').startsWith(mFlt)) return false;
+        if (tFlt !== 'all' && t.type !== tFlt) return false;
+        if (cFlt !== 'all' && t.category !== cFlt) return false;
+        if (kw) {
+          const mLabel = ((TYPE_META[t.type] || {}).label || '').toLowerCase();
+          const hay = `${t.date || ''} ${t.time || ''} ${t.category || ''} ${t.note || ''} ${t.amount || ''} ${mLabel}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAllTxModal() {
+      const mSel = document.getElementById('fltMonth');
+      if (mSel && mSel.options && mSel.options[0] && mSel.options[0].value === 'all') {
+        mSel.options[0].textContent = `全部月份（共 ${state.transactions.length} 笔）`;
+      }
+      const list = getFilteredTransactions();
+      let inc = 0, expNet = 0, taxTotal = 0, paySelf = 0;
+      for (const t of list) {
+        const a = Number(t.amount || 0);
+        if (t.type === 'income_active' || t.type === 'income_passive') inc += a;
+        else if (t.type === 'expense') {
+          const tEst = Number(t.tax_est || 0);
+          expNet += tEst > 0 ? Number(t.net_amount ?? (a - tEst)) : a;
+          taxTotal += tEst;
+        } else if (t.type === 'tax') taxTotal += a;
+        else if (t.type === 'pay_self') paySelf += a;
+      }
+      const outTotal = Math.round((expNet + taxTotal) * 100) / 100;
+      taxTotal = Math.round(taxTotal * 100) / 100;
+
+      document.getElementById('allTxSummaryBar').innerHTML = `
+        <div class="ledger-sum-cell">
+          <div class="ledger-sum-lbl">筛选笔数</div>
+          <div class="ledger-sum-val">${list.length} 笔</div>
+        </div>
+        <div class="ledger-sum-cell">
+          <div class="ledger-sum-lbl">总收入（主动+被动）</div>
+          <div class="ledger-sum-val text-blue">+${fmt(inc)}</div>
+        </div>
+        <div class="ledger-sum-cell">
+          <div class="ledger-sum-lbl">总支出（含税 ${fmt(taxTotal)}）</div>
+          <div class="ledger-sum-val text-red">-${fmt(outTotal)}</div>
+        </div>
+        <div class="ledger-sum-cell">
+          <div class="ledger-sum-lbl">先付给自己</div>
+          <div class="ledger-sum-val text-green">${fmt(paySelf)}</div>
+        </div>`;
+
+      const body = document.getElementById('allTxBody');
+      if (list.length === 0) {
+        body.innerHTML = '<div class="empty">没有匹配的流水记录</div>';
+        return;
+      }
+
+      const groups = new Map();
+      for (const t of list) {
+        const d = t.date || '未知日期';
+        if (!groups.has(d)) groups.set(d, []);
+        groups.get(d).push(t);
+      }
+
+      const html = [];
+      for (const [dateStr, items] of groups.entries()) {
+        let dInc = 0, dOut = 0, dPs = 0;
+        for (const t of items) {
+          const a = Number(t.amount || 0);
+          if (t.type === 'income_active' || t.type === 'income_passive') dInc += a;
+          else if (t.type === 'expense' || t.type === 'tax') dOut += a;
+          else if (t.type === 'pay_self') dPs += a;
+        }
+        const dayParts = [];
+        if (dOut > 0) dayParts.push(`支 -${fmt(dOut)}`);
+        if (dInc > 0) dayParts.push(`收 +${fmt(dInc)}`);
+        if (dPs > 0) dayParts.push(`留存 ${fmt(dPs)}`);
+
+        const cardsHtml = items.map((t) => {
+          const m = TYPE_META[t.type] || TYPE_META.expense;
+          const color = t.type === 'expense' ? 'text-red' : t.type === 'tax' ? 'text-amber' : t.type === 'pay_self' ? 'text-green' : t.type === 'income_passive' ? 'text-purple' : 'text-blue';
+          const prefix = (t.type === 'expense' || t.type === 'tax') ? '-' : (t.type === 'pay_self' ? '→ ' : '+');
+          const hasSplit = t.type === 'expense' && Number(t.tax_est || 0) > 0;
+          const pct = Math.round((t.tax_rate || 0) * 100);
+          return `
+            <div class="ledger-card" onclick="openTxDetailModal('${t.id}')">
+              <div class="ledger-card-top">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                  <span style="font-size:14px;font-weight:700;">${escapeHtml(t.category)}</span>
+                  <span class="badge ${m.badge}">${m.label}</span>
+                  ${t.time ? `<span style="font-size:11px;color:var(--muted);">${escapeHtml(t.time)}</span>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <span class="tx-amt ${color}">${prefix}${fmt(t.amount)}</span>
+                  <button class="btn btn-detail" onclick="event.stopPropagation();openTxDetailModal('${t.id}')">详情</button>
+                  <button class="btn btn-danger" onclick="event.stopPropagation();deleteTransaction('${t.id}')">删</button>
+                </div>
+              </div>
+              ${hasSplit ? `<div class="ledger-card-tax">拆税明细：实际消费净额 ${fmt(t.net_amount)} + 江苏/大陆估算增值税 ${fmt(t.tax_est)}（约 ${pct}%）</div>` : ''}
+              ${t.note ? `<div class="ledger-card-note">备注：${escapeHtml(t.note)}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        html.push(`
+          <div class="day-group">
+            <div class="day-head">
+              <span>${fmtDateWithWeek(dateStr)}（${items.length} 笔）</span>
+              <span>${dayParts.join(' · ') || '¥0'}</span>
+            </div>
+            ${cardsHtml}
+          </div>`);
+      }
+      body.innerHTML = html.join('');
+    }
+
+    function exportFilteredCSV() {
+      const list = getFilteredTransactions();
+      if (!list.length) { toast('当前筛选条件下没有可导出的流水'); return; }
+      exportCSV(list, '筛选明细');
+    }
+
     /* Export / Import */
-    function exportCSV() {
-      const head = ['日期', '类型', '分类', '金额(CNY)', '备注'];
-      const rows = state.transactions.map((t) => [
-        t.date,
-        (TYPE_META[t.type] || {}).label || t.type,
-        t.category,
-        t.amount,
-        (t.note || '').replace(/,/g, '，')
-      ]);
+    function exportCSV(customList = null, suffix = '全部流水') {
+      const src = Array.isArray(customList) ? customList : state.transactions;
+      const head = ['日期', '时间', '类型', '分类', '实付或入账金额(CNY)', '消费净额(CNY)', '估算税费(CNY)', '备注'];
+      const rows = src.map((t) => {
+        const hasSplit = t.type === 'expense' && Number(t.tax_est || 0) > 0;
+        return [
+          t.date || '',
+          t.time || '',
+          (TYPE_META[t.type] || {}).label || t.type,
+          t.category || '',
+          t.amount || 0,
+          hasSplit ? t.net_amount : (t.type === 'expense' ? t.amount : ''),
+          hasSplit ? t.tax_est : (t.type === 'tax' ? t.amount : 0),
+          (t.note || '').replace(/[\r\n,]/g, ' ')
+        ];
+      });
       const csv = '\uFEFF' + [head, ...rows].map((r) => r.join(',')).join('\n');
-      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `财商账本流水_${todayStr()}.csv`);
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `财商账本_${suffix}_${todayStr()}.csv`);
     }
 
     function exportJSON() {
@@ -1713,13 +2350,18 @@
     function mergeStates(local, cloud) {
       const delSet = new Set([...(local.deleted_ids || []), ...(cloud.deleted_ids || [])]);
 
-      // 1. Transactions: union by id, excluding explicitly deleted ids
+      // 1. Transactions: union by id (newer modified_at wins on edit), excluding explicitly deleted ids
       const txMap = new Map();
+      const txScore = (t) => (t && t.modified_at ? new Date(t.modified_at).getTime() : 0);
       for (const t of (cloud.transactions || [])) {
         if (!delSet.has(t.id)) txMap.set(t.id, t);
       }
       for (const t of (local.transactions || [])) {
-        if (!delSet.has(t.id)) txMap.set(t.id, t);
+        if (delSet.has(t.id)) continue;
+        const prev = txMap.get(t.id);
+        if (!prev || txScore(t) >= txScore(prev)) {
+          txMap.set(t.id, t);
+        }
       }
       const transactions = Array.from(txMap.values()).sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
 
@@ -1841,6 +2483,10 @@
       renderCashflowPage();
       renderBalancePage();
       renderIQPage();
+      const allModal = document.getElementById('allTxModal');
+      if (allModal && allModal.classList.contains('open')) {
+        renderAllTxModal();
+      }
     }
 
     /* Init */
