@@ -1,4 +1,4 @@
-const CACHE_NAME = 'richdad-iq-v10';
+const CACHE_NAME = 'richdad-iq-v11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

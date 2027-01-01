@@ -123,6 +123,54 @@
       .main { padding: 30px 36px 48px; }
     }
 
+    /* Private Banking Black-Gold Hero Cover Card */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 24px 24px 20px;
+      margin-bottom: 18px;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(245, 198, 92, 0.26) 0%, rgba(245, 198, 92, 0) 48%),
+        radial-gradient(circle at 10% 95%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 45%),
+        linear-gradient(135deg, #0a0f1d 0%, #151f35 55%, #221d16 100%);
+      border: 1px solid rgba(234, 179, 8, 0.34);
+      box-shadow: 0 22px 46px -14px rgba(10, 15, 29, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      color: #f8fafc;
+    }
+    .hero-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #e6c677;
+    }
+    .hero-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+      background: rgba(230, 198, 119, 0.14); border: 1px solid rgba(230, 198, 119, 0.34);
+      color: #f5df9e; cursor: pointer;
+    }
+    .hero-num {
+      font-size: 42px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 15%, #f5df9e 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .hero-sub { font-size: 12px; color: rgba(226, 232, 240, 0.72); margin-bottom: 18px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .hero-stat-label { font-size: 11px; color: rgba(203, 213, 225, 0.68); margin-bottom: 3px; }
+    .hero-stat-val { font-size: 16px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+    @media (max-width: 480px) {
+      .hero-card { padding: 20px 18px 16px; }
+      .hero-num { font-size: 34px; }
+      .hero-stat-val { font-size: 14px; }
+    }
+
     /* Cards & Grids */
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
@@ -494,6 +542,29 @@
 
       <!-- TAB 1: 快速记账 -->
       <section id="page-log" class="page active">
+        <div class="hero-card" style="cursor:pointer;" onclick="switchTab('balance')">
+          <div class="hero-top">
+            <span class="hero-eyebrow">PRIVATE WEALTH · RICH DAD 5 IQ</span>
+            <span class="hero-pill">资产负债表 ›</span>
+          </div>
+          <div id="heroNetWorth" class="hero-num">¥0</div>
+          <div id="heroSubLine" class="hero-sub">当前净资产 · 生息资产占比 0% · 负债率 0%</div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-label">本月总收入</div>
+              <div id="heroMonthInc" class="hero-stat-val" style="color:#93c5fd;">¥0</div>
+            </div>
+            <div>
+              <div class="hero-stat-label">本月总支出(含税)</div>
+              <div id="heroMonthOut" class="hero-stat-val" style="color:#fda4af;">¥0</div>
+            </div>
+            <div>
+              <div class="hero-stat-label">本月先付给自己</div>
+              <div id="heroMonthPaySelf" class="hero-stat-val" style="color:#6ee7b7;">¥0</div>
+            </div>
+          </div>
+        </div>
+
         <div class="grid-2" style="margin-bottom:14px;">
           <div class="card" style="margin-bottom:0;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;" onclick="openWeeklyModal()">
             <div class="card-head" style="margin-bottom:6px;">
@@ -1247,7 +1318,17 @@
       const ym = ymStr();
       const wk = weekKeyStr();
       const s = calcMonthStats(ym);
+      const b = calcBalanceStats();
       const p = getPlan(ym);
+
+      const hNW = document.getElementById('heroNetWorth');
+      if (hNW) {
+        hNW.textContent = fmt(b.netWorth);
+        document.getElementById('heroSubLine').textContent = `当前净资产 · 生息资产占比 ${b.cashflowPct}% · 负债率 ${b.debtRatio}%`;
+        document.getElementById('heroMonthInc').textContent = fmt(s.totalInc);
+        document.getElementById('heroMonthOut').textContent = fmt(s.totalOut);
+        document.getElementById('heroMonthPaySelf').textContent = fmt(s.paySelf);
+      }
       if (!state.weekly_notes) state.weekly_notes = {};
       const wkText = (state.weekly_notes[wk] || '').trim();
       document.getElementById('weeklyWeekTag').textContent = `${wk} · 点击编辑`;
